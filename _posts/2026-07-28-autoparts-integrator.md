@@ -13,9 +13,9 @@ comments: false
 
 **Independent product · In active development · Locally tested end-to-end · No external users · Not commercially deployed**
 
-Cataloguing used autoparts starts with a photo. Someone has to look at it, figure out what part it is, match it to the right vehicle, and get it into a system correctly enough to publish. **Autoparts Integrator** is an independent product I'm building to automate the parts of that flow that can be automated safely, and route the rest to a human — by design, not by accident.
+Cataloguing used autoparts starts with a photo. Someone has to look at it, figure out what part it is, match it to the right vehicle, and get it into a system correctly enough to publish. **Autoparts Integrator** is an independent product I'm building for automotive dismantlers: businesses that dismantle vehicles and catalogue reusable parts. It automates the parts of that flow that can be automated safely, and routes the rest to a human — by design, not by accident.
 
-**Status verified as of 28 November 2026:** the CV pipeline was tested end-to-end locally, from photos and CATe Excel input to output Excel generation. Dataset Factory completed this stage of dataset cleanup and V4/V6 evaluation. Selective Vision-Language Model (VLM) assistance remains a proposed next step.
+**Status verified as of 28 November 2026:** the CV pipeline was tested end-to-end locally, from photos and a vehicle-specific parts inventory spreadsheet to output Excel generation. Dataset Factory completed this stage of dataset cleanup and V4/V6 evaluation. Selective Vision-Language Model (VLM) assistance remains a proposed next step.
 
 <!--more-->
 
@@ -29,12 +29,12 @@ The goal isn't to remove human judgment. It's to automate cases supported by suf
 
 A photo intake and detection pipeline with a human review layer built into the core design, not bolted on:
 
-1. **Intake** — a watcher monitors Google Drive for new vehicle photo folders and queues a job per vehicle. A normalized CATe Excel file supplies the eligible catalogue rows for that vehicle.
+1. **Intake** — a watcher monitors Google Drive for new vehicle photo folders and queues a job per vehicle. A normalized parts inventory Excel file supplies the eligible catalogue rows for that vehicle.
 2. **Quality gate** — resolution, blur, brightness and perceptual-hash checks route unsuitable or similar images to review before operational detection; the photos are retained.
-3. **Detection and business rules** — YOLO (ONNX, CPU inference) produces visual detections. Integrator reconciles them with eligible CATe candidates using explicit mappings, confidence gates and ambiguity/laterality checks. Confidence does not resolve competing catalogue rows or prove the identity of the exact physical part.
+3. **Detection and business rules** — YOLO (ONNX, CPU inference) produces visual detections. Integrator reconciles them with eligible parts-catalog candidates using explicit mappings, confidence gates and ambiguity/laterality checks. Confidence does not resolve competing catalogue rows or prove the identity of the exact physical part.
 4. **OCR validation (optional, off by default)** — for auto-assigned parts, a deterministic OCR step (OCR.space or self-hosted PaddleOCR) reads part labels. A rule-based scoring engine — regex brand matching, per-class thresholds, penalty rules for known false-positive patterns — decides READY / REVIEW / FAILED. No model does the reasoning here; it's an auditable, hand-tuned decision layer.
-5. **Human-in-the-loop review** — a Streamlit tool lets an operator resolve the review queue and correct OCR candidates. Ambiguous cases and proposals without sufficient evidence of the exact CATe row require review before acceptance.
-6. **Export** — Integrator's Excel writer generates files in the CATe-compatible import layout for operator review and subsequent import.
+5. **Human-in-the-loop review** — a Streamlit tool lets an operator resolve the review queue and correct OCR candidates. Ambiguous cases and proposals without sufficient evidence for the exact parts-catalog record require review before acceptance.
+6. **Export** — Integrator's Excel writer uses an ERP-compatible Excel import layout for the target automotive recycling business, generating files for operator review and subsequent import.
 
 A FastAPI backend and a separate React + TypeScript frontend expose the same flow as a web application, alongside the internal Streamlit operator tool. The application runs in development and internal testing; it has no external users and is not commercially deployed.
 
@@ -52,7 +52,7 @@ The November evaluation compared V4 and V6 at identified scopes:
 | Historical R4 replay | 499 photos from 7 vehicles; in the reviewed Yaris/León subset, 66 of 84 photos were comparable | V4: 17/66; V6: 18/66 |
 | Citroën C3, Seat Ibiza and Peugeot 2008 pilot | 30 human-confirmed photos, at a detection threshold of 0.25 | V4: 6/30; V6: 6/30 |
 
-These are visual-family coverage results, not exact CATe-row accuracy. Several pilot photos are different views of the same physical part. Results vary by vehicle, and model promotion requires an independent evaluation appropriate to the assignment decision.
+These are visual-family coverage results, not accuracy at the exact parts-catalog record level. Several pilot photos are different views of the same physical part. Results vary by vehicle, and model promotion requires an independent evaluation appropriate to the assignment decision.
 
 ## Evaluation and safety infrastructure
 
@@ -71,9 +71,9 @@ Still designed but not implemented: **W1-B** (separating CV visual identity from
 
 The documented run on **28 November 2026** (`v6_r0_epoch23_20261128_v1`) processed **218 photo files from 12 vehicles** and generated **12 Excel files with no inference or writer execution errors**. Photo identity was checked by vehicle, path and SHA-256. The run reused Integrator's preprocessing, quality checks, candidate reconciliation, assignment branch and Excel writer, with an isolated V6 adapter and a local persistence ledger. It validates the local flow through Excel generation; it does not establish a commercial deployment or validation by external users.
 
-Execution success does not establish assignment correctness. The run produced **23 automatic proposals** and **195 photos pending review**. The subsequent audit found **6 of the 23 proposals incorrect**, **17 with insufficient evidence**, and **0 confirmed correct at the exact CATe-row level**. The 17 unresolved cases prevent a final precision estimate; they have not been established as incorrect. All 23 proposals are retained for review before acceptance.
+Execution success does not establish assignment correctness. The run produced **23 automatic proposals** and **195 photos pending review**. The subsequent audit found **6 of the 23 proposals incorrect**, **17 with insufficient evidence**, and **0 confirmed correct at the exact parts-catalog record level**. The 17 unresolved cases prevent a final precision estimate; they have not been established as incorrect. All 23 proposals are retained for review before acceptance.
 
-Confirmed errors included an airbag ring proposed as an ignition lock, and a door photo and four wing/fender photos proposed as a bonnet. A matching visual family, a single eligible CATe row or a high confidence score alone cannot establish the identity of the exact unit. Human review is a necessary control against silent assignment errors.
+Confirmed errors included an airbag ring proposed as an ignition lock, and a door photo and four wing/fender photos proposed as a bonnet. A matching visual family, a single eligible parts-catalog record or a high confidence score alone cannot establish the identity of the exact unit. Human review is a necessary control against silent assignment errors.
 
 ### Earlier pipeline stress test
 
