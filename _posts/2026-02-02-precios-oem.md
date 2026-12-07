@@ -5,226 +5,134 @@ date: 2026-01-23 12:00:00 -0300
 categories: [automation, scripts]
 project_type: automation
 image: "/assets/img/thumb.png"
-share-description: "Internal OEM pricing ETL pipeline for used automotive parts that replaced an outsourced weekly process. Processes 250–300 products per week with Python, pandas, HTTP web scraping, caching, retries, checkpoints and statistical outlier filtering."
-tags: [Python, Pandas, Web Scraping, ETL, Automotive, OEM Pricing, Pricing Automation, Data Engineering, Data Quality, Pytest, Data Pipeline, Batch Processing, Automation]
+tags: ["Python", "SQL", "Pandas", "curl_cffi", "PostgreSQL", "Apache Airflow", "dbt", "dbt-postgres", "Azure Data Lake Gen2", "pytest"]
+subtitle: "I built a Python OEM pricing ETL: 250–300 products weekly. I document its SQL, PostgreSQL, Airflow, dbt and ADLS architecture."
+share-description: "I built a Python OEM pricing ETL: 250–300 products weekly. I document its SQL, PostgreSQL, Airflow, dbt and ADLS architecture."
+bilingual: true
+title-es: "⚙️ ETL de precios OEM: de tarea externalizada a servicio interno"
+header-summary: "Implemented workflow · Documented architecture"
+header-summary-es: "Flujo implementado · Arquitectura documentada"
+subtitle-es: "Construí el ETL OEM Python: 250–300 productos semanales. Documento su arquitectura SQL, PostgreSQL, Airflow, dbt y ADLS."
+excerpt: "I built a Python OEM pricing ETL: 250–300 products weekly. I document its SQL, PostgreSQL, Airflow, dbt and ADLS architecture."
+permalink: /automation/scripts/2026/01/23/precios-oem.html
 ---
 
-Built an internal **OEM pricing ETL pipeline** for used parts at an automotive parts recycler in Spain, replacing a contractor-dependent weekly workflow with a repeatable and auditable in-house service. The pipeline processes **250–300 products per week** in approximately **five hours**, producing structured minimum/maximum market prices and listing counts that feed the commercial team's pricing and ERP publication process. It was handed over in October 2026 working, documented and covered by automated tests, and it remains in use.
+{% include portfolio-language.html %}
 
-<!--more-->
+<section id="content-en" lang="en" data-portfolio-lang="en" markdown="1">
 
-## The operational problem
+I designed, implemented and maintained the original Python OEM pricing ETL, bringing outsourced weekly execution in-house. I owned requirements, extraction, data quality rules, recovery and operational documentation, and documented its architecture with SQL, PostgreSQL, Apache Airflow, dbt and Azure Data Lake Gen2.
 
-The company previously outsourced its weekly OEM pricing research to external developers.
+<details class="technical-details" markdown="1">
+<summary>Explore architecture, decisions and results</summary>
 
-This created several operational constraints:
+My Pricing batches processed **250–300 products per week**.
 
-- recurring third-party execution fees;
-- dependency on contractor availability;
-- variable delivery times;
-- increased risk during high-demand periods;
-- limited internal control over maintenance and execution;
-- delays of one to two days when the assigned developer was unavailable.
+## Pipeline and technical decisions
 
-The process was business-critical because pricing teams needed consistent market references for hundreds of used automotive parts every week.
+I processed CSV/XLSX/XLS batches, preserved part IDs and OEM references, normalized queries and retrieved listings over HTTP with curl_cffi. I moved from browser automation to HTTP to reduce execution overhead. I parsed HTML with BeautifulSoup, filtered titles for relevance and applied P5/P95 percentiles before calculating the documented market-price range excluding VAT.
 
-After the internal pipeline was validated, the workflow no longer depended on an external provider.
 
----
 
-## What the pipeline does
+<figure class="architecture">
+<img src="{{ '/assets/img/architecture/pricing-pipeline-en.svg' | relative_url }}" alt="Data pipeline" loading="lazy">
+</figure>
 
-The program reads automotive part batches from **CSV, XLSX or XLS files**, processes each OEM reference and generates a structured pricing output.
+`Units` means valid matching listings, not stock or sales. I retained unmatched products for review without assigning an automatic price. The commercial team calculated margins, obtained management approval and loaded prices into the ERP.
 
-For every product, it:
+I added persistent TTL caching, controlled retries, an availability check, checkpoints, logs, a CLI and automated tests. I retained CSV output as a fallback for XLSX export failures. These decisions supported recovery of long batches and recurring delivery.
 
-1. normalizes the OEM search query;
-2. retrieves market listings through HTTP web scraping;
-3. parses the returned HTML;
-4. filters results by title relevance;
-5. extracts published prices excluding VAT;
-6. removes statistical outliers;
-7. calculates the observed minimum and maximum market prices;
-8. records the number of valid matching listings;
-9. exports a consolidated XLSX or CSV file.
+## Results and continuity
 
-### Output structure
+The original system processed **250–300 products per week in approximately five hours per batch**. I removed the execution dependency on a contractor whose unavailability could delay delivery by **one or two days**. I handed over the pipeline in **October 2026**, operational, documented and tested; the handover account records its continued use as a weekly internal service. These figures belong to the original Python system.
 
-For each product with matching listings, the pipeline returns:
+## Orchestration, storage and transformation
 
-- `ID` and `OEM` — the product identifiers from the input batch;
-- `Units` — the number of valid matching listings found;
-- `Min Price` and `Max Price` — the observed market price range after filtering.
+I documented the following responsibilities to separate acquisition, persistence, SQL transformation and delivery. The verified implementation and historical results belong to the original Python ETL; the SQL/cloud components describe the documented architecture.
 
-The pipeline only extracts, filters and formats market prices. It does not calculate margins or set final prices. This output is the market price reference for the downstream commercial workflow.
+| Component | Responsibility in the pipeline |
+|---|---|
+| Apache Airflow | Coordinate the weekly batch, extraction, loading, dbt models, checks and export; recover failed tasks. |
+| Azure Data Lake Gen2 | Preserve inputs, responses, observations and reports versioned by batch. |
+| Python loader and PostgreSQL | Load observations transactionally from ADLS; PostgreSQL executes SQL transformations. |
+| dbt Core with `dbt-postgres` | Model staging and aggregates by OEM context, apply specified relevance and P5/P95 rules, and run uniqueness, relationship and range tests. |
+| Python exporter | Generate XLSX/CSV from approved results for commercial review. |
 
----
+In the documented architecture, stable batch keys and idempotent loading support recovery without duplicate results. Observations are aggregated by OEM context and mapped to input parts without multiplying counts. Airflow coordinates PostgreSQL loading, dbt models and tests, and export. Retained ADLS snapshots support reproduction of a run rather than treating current prices as historical observations.
 
-## End-to-end business workflow
+**Stack:** Python · SQL · Pandas · curl_cffi · PostgreSQL · Apache Airflow · dbt · dbt-postgres · Azure Data Lake Gen2 · pytest. I retained BeautifulSoup for parsing and XLSX/CSV for delivery.
 
-```text
-Pipeline scope (automated):
-OEM product batch
-→ automated market extraction
-→ relevance and outlier filtering
-→ min/max price range per product
-→ structured XLSX/CSV output
+## Public evidence
 
-Downstream (commercial team):
-→ margin calculation and manual pricing of unmatched products
-→ Sales Director review
-→ ERP upload and bulk publication
-```
+The [sanitized core on GitHub](https://github.com/MatiasMaher78/oem-pricing-portfolio) uses Books to Scrape. It retains extraction, parsing, percentiles, caching and fixture-based tests; it excludes real OEM input, relevance, `Units`, checkpoints, the availability check and CSV fallback from the private system.
 
-The pipeline's responsibility ends at the structured output. Margins, final prices and the ERP upload are handled by the commercial team.
 
-Products without reliable matches are not assigned an automatic price range. They are separated for manual calculation and review.
+### Original system screenshots
 
-This human validation step keeps commercial decisions under business control while automating the repetitive data collection and consolidation work.
+![ETL input; references and IDs altered]({{ '/assets/img/projects/precios-oem/input-precios-oem.png' | relative_url }})
 
----
+![Structured output; references and IDs altered]({{ '/assets/img/projects/precios-oem/output-precios-oem.png' | relative_url }})
 
-## Architecture and key decisions
 
-The project evolved from browser-based automation into a lighter **HTTP extraction pipeline**.
+</details>
 
-The final implementation uses a batch-oriented architecture built around:
+</section>
 
-* a configurable HTTP client;
-* HTML parsing;
-* OEM query normalization;
-* pagination;
-* relevance filtering;
-* statistical price filtering;
-* persistent caching;
-* retry and backoff strategies;
-* incremental checkpoints;
-* anomaly logging;
-* structured file export.
+<section id="content-es" lang="es" data-portfolio-lang="es" markdown="1">
 
-### Direct HTTP extraction
+Diseñé, implementé y mantuve el ETL OEM original en Python, convirtiendo una ejecución semanal externalizada en un proceso interno. Me hice cargo de requisitos, extracción, reglas de calidad, recuperación y documentación operativa, y documenté su arquitectura con SQL, PostgreSQL, Apache Airflow, dbt y Azure Data Lake Gen2.
 
-Moving away from browser automation reduced runtime overhead and made large batch execution more efficient.
+<details class="technical-details" markdown="1">
+<summary>Ver arquitectura, decisiones y resultados</summary>
 
-### Persistent cache
+Mis lotes de Pricing procesaban **250–300 productos por semana**.
 
-Previously processed OEM references are stored locally with a defined expiration period.
+## Pipeline y decisiones técnicas
 
-This avoids unnecessary repeated requests, reduces processing time and lowers the risk of triggering external rate limits.
+Procesaba lotes CSV/XLSX/XLS, conservaba los identificadores de pieza y OEM, normalizaba las consultas y recuperaba anuncios mediante HTTP con curl_cffi. Evolucioné desde automatización de navegador hacia HTTP para reducir la carga de ejecución. Parseaba HTML con BeautifulSoup, filtraba títulos por relevancia y aplicaba percentiles P5/P95 antes de calcular el rango de mercado sin IVA documentado.
 
-### Retry and backoff strategy
 
-Temporary failures are handled through controlled retries and progressively longer waiting periods instead of immediately aborting the batch.
 
-### Smoke test before execution
+<figure class="architecture">
+<img src="{{ '/assets/img/architecture/pricing-pipeline-es.svg' | relative_url }}" alt="Pipeline de datos" loading="lazy">
+</figure>
 
-The pipeline validates external availability before starting a full production batch.
+`Units` representa anuncios válidos con coincidencia, no stock ni ventas. Mantuve los productos sin coincidencia para revisión, sin asignarles un precio automático. El equipo comercial calculaba márgenes, obtenía la revisión de dirección y cargaba los precios al ERP.
 
-This prevents hundreds of rows from being processed under invalid connectivity or response conditions.
+Incorporé cache persistente con TTL, reintentos controlados, comprobación de disponibilidad, checkpoints, logs, CLI y pruebas automatizadas. Conservé una salida CSV como alternativa ante fallos de exportación XLSX. Estas decisiones permitían recuperar lotes largos y mantener una entrega recurrente.
 
-### Incremental checkpoints
+## Resultados y continuidad
 
-Intermediate results are saved during execution so that long-running jobs can recover from partial failures without restarting from the beginning.
+El sistema original procesaba **250–300 productos semanales en aproximadamente cinco horas por lote**. Sustituí la dependencia de un proveedor cuya falta de disponibilidad podía retrasar la entrega **uno o dos días**. Entregué el pipeline en **octubre de 2026**, operativo, documentado y con pruebas; el relato de entrega documenta su continuidad como servicio semanal interno. Las cifras corresponden al sistema Python original.
 
-### Data quality filters
+## Orquestación, almacenamiento y transformación
 
-Two complementary filters improve the reliability of the final pricing range:
+Documenté las siguientes responsabilidades para separar adquisición, persistencia, transformación SQL y entrega. La implementación verificada y los resultados históricos corresponden al ETL Python original; los componentes SQL/cloud describen la arquitectura documentada.
 
-1. **Title relevance filtering** removes listings that do not sufficiently match the original OEM query.
-2. **P5/P95 statistical filtering** removes extreme prices before calculating the final range.
+| Componente | Responsabilidad en el pipeline |
+|---|---|
+| Apache Airflow | Coordinar el lote semanal, extracción, carga, modelos dbt, controles y exportación; recuperar tareas fallidas. |
+| Azure Data Lake Gen2 | Conservar entradas, respuestas, observaciones y reportes versionados por lote. |
+| Loader Python y PostgreSQL | Cargar observaciones desde ADLS de forma transaccional; PostgreSQL ejecuta las transformaciones SQL. |
+| dbt Core con `dbt-postgres` | Modelar staging y agregaciones por contexto OEM, aplicar reglas de relevancia y P5/P95 especificadas y ejecutar tests de unicidad, relaciones y rangos. |
+| Exportador Python | Generar XLSX/CSV desde el resultado aprobado para revisión comercial. |
 
-These decisions make the result more stable when external listings contain unrelated products, incorrect values or unusual market entries.
+En la arquitectura documentada, las claves estables de lote y las cargas idempotentes permiten recuperar tareas sin duplicar resultados. Las observaciones se agregan por contexto OEM y se vinculan a las piezas sin multiplicar conteos. Airflow coordina carga PostgreSQL, modelos y tests dbt y exportación. Los snapshots conservados en ADLS permiten reproducir una ejecución sin tratar precios actuales como observaciones históricas.
 
----
+**Stack:** Python · SQL · Pandas · curl_cffi · PostgreSQL · Apache Airflow · dbt · dbt-postgres · Azure Data Lake Gen2 · pytest. Conservé BeautifulSoup para parseo y XLSX/CSV para entrega.
 
-## Business impact
+## Evidencia pública
 
-* **250–300 products processed each week**
-* approximately **five hours of automated execution** per weekly batch
-* weekly delivery no longer depends on external developer availability
-* the workflow no longer requires an outsourced execution
-* unmatched products remain under manual commercial review
-* the commercial team calculates margins, the Sales Director validates the final pricing, and prices are then loaded into the ERP
+El [núcleo sanitizado en GitHub](https://github.com/MatiasMaher78/oem-pricing-portfolio) usa Books to Scrape. Conserva extracción, parseo, percentiles, cache y pruebas con fixtures; no incluye entrada OEM real, relevancia, `Units`, checkpoints, comprobación de disponibilidad ni fallback CSV del sistema privado.
 
-The main outcome was not only faster extraction. The company converted an outsourced dependency into an internal operational capability.
 
----
+### Capturas del sistema original
 
-## Reliability and maintainability
+![Entrada del ETL; referencias e IDs alterados]({{ '/assets/img/projects/precios-oem/input-precios-oem.png' | relative_url }})
 
-The pipeline includes safeguards designed for recurring production use:
+![Salida estructurada; referencias e IDs alterados]({{ '/assets/img/projects/precios-oem/output-precios-oem.png' | relative_url }})
 
-* configurable batch execution;
-* persistent OEM cache;
-* retries with backoff;
-* external availability smoke test;
-* incremental checkpoints;
-* anomaly and detection logs;
-* CSV fallback if XLSX export fails;
-* automated tests covering critical behavior;
-* CLI parameters for diagnostics and controlled runs.
 
-This makes the project a maintainable data pipeline rather than a one-off scraping script.
+</details>
 
----
-
-## My role
-
-I designed, implemented, documented and maintained the pipeline until its handover in October 2026, including:
-
-* requirements analysis with the automotive business;
-* Python ETL development;
-* HTTP web scraping;
-* HTML parsing;
-* data cleaning and normalization;
-* statistical outlier filtering;
-* batch processing;
-* caching and retry strategies;
-* automated testing;
-* operational documentation;
-* handoff of structured results to the commercial team.
-
-The project combines **data engineering**, **automotive domain knowledge** and **business process automation**.
-
----
-
-## Results
-
-* Replaced a contractor-dependent weekly process with an internal service.
-* Processes 250–300 used automotive products per week.
-* Produces structured and auditable OEM market price ranges (Min, Max, Units).
-* Removed the operational dependency on an external provider.
-* Keeps human review for unmatched and commercially sensitive cases.
-* Feeds the downstream pricing and ERP publication workflow run by the commercial team.
-
----
-
-## Status
-
-`Delivered · Documented and tested · In use`
-
-The pipeline was handed over in October 2026 working, documented and covered by automated tests, and it remains in use as a recurring weekly internal service at the company.
-
----
-
-## Screenshots
-
-### Input batch
-
-![OEM pricing input batch](/assets/img/projects/precios-oem/input-precios-oem.png)
-
-### Structured output
-
-![OEM pricing structured output](/assets/img/projects/precios-oem/output-precios-oem.png)
-
----
-
-A sanitized public version of the engine core is available on [GitHub](https://github.com/MatiasMaher78/oem-pricing-portfolio). It runs against a public scraping sandbox and contains no production data; batch input files, relevance filtering, listing counts, checkpoints, the availability check and the CSV fallback remain in the private production version.
-
-## Stack
-
-**Python** · **pandas** · **curl_cffi** · **BeautifulSoup** · **HTTP Web Scraping** · **ETL** · **pytest** · **CLI** · **XLSX/CSV**
-
----
-
-*Note: the OEM references and part IDs shown in the screenshots have been deliberately altered.*
+</section>

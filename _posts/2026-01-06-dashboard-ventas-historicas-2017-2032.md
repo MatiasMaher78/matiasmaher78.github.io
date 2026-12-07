@@ -4,497 +4,137 @@ title: "Historical Sales & Data Quality Dashboard"
 date: 2026-01-06 12:00:00 -0300
 categories: [powerbi, data-analysis, bi]
 project_type: bi
-tags: [Power BI, DAX, Data Quality, Data Modeling, ETL, Excel, Business Intelligence]
+tags: ["Python", "SQL", "PySpark", "Databricks", "Delta Lake", "Azure Data Lake Gen2", "Apache Airflow", "dbt", "Power BI", "DAX", "Power Query"]
 image: "/assets/img/thumb.png"
 permalink: /powerbi/data-analysis/bi/2026/01/06/dashboard-ventas-historicas-2017-2032.html
+subtitle: "I built and presented a Power BI sales and quality MVP with Power Query and DAX, and documented its lakehouse architecture."
+share-description: "I built and presented a Power BI sales and quality MVP with Power Query and DAX, and documented its lakehouse architecture."
+bilingual: true
+title-es: "Dashboard de ventas históricas y calidad de datos"
+header-summary: "Implemented workflow · Documented architecture"
+header-summary-es: "Flujo implementado · Arquitectura documentada"
+subtitle-es: "Construí y presenté un MVP Power BI de ventas y calidad con Power Query y DAX, y documenté su arquitectura lakehouse."
+excerpt: "I built and presented a Power BI sales and quality MVP with Power Query and DAX, and documented its lakehouse architecture."
 ---
 
-**Power BI MVP · Automotive Used Parts · Presented to Management**
+{% include portfolio-language.html %}
 
-> **Demo note:** dates, monetary values and inventory volumes were transformed for confidentiality. The analytical logic, relative patterns, rankings and dashboard behavior were preserved.
+<section id="content-en" lang="en" data-portfolio-lang="en" markdown="1">
 
-<!--more-->
+I designed and built a Power BI historical sales and catalogue quality MVP with Power Query and DAX, and presented it to management. I connected data defects with commercially relevant part families and documented its analytical architecture with Python, SQL, PySpark, Databricks, Delta Lake, Azure Data Lake Gen2, Apache Airflow and dbt.
 
----
+<details class="technical-details" markdown="1">
+<summary>Explore architecture, decisions and results</summary>
 
-## The business problem
+I worked with ERP sales, intake and stock exports; no row count is documented for data actually ingested by this pipeline. Available inventory alone does not establish its processed volume.
 
-The company had years of historical information inside its ERP, but that information was primarily used for day-to-day operations rather than analytics.
+> **Demo:** I transformed dates, monetary values and volumes for confidentiality. The 2017–2032 and 2028–2032 periods are transformed dates, not an employment timeline or a verified real reporting period. The figures below are demo values.
 
-Before asking questions such as:
+## Pipeline and technical decisions
 
-- Which vehicle brands generate the most revenue?
-- Which parts sell the most?
-- What inventory deserves more attention?
-- Where should cataloging effort be prioritized?
+I prepared sales, vehicle intake and current stock exports with Power Query. I checked types, null and duplicate keys, identifiers and cardinality. After attempting physical one-to-many relationships, I adopted disconnected dimensions and DAX measures using `TREATAS` because historical keys could not support reliable relationships. I retained date, phase and brand filters, together with commercial drill-down.
 
-there was a more fundamental question:
 
-> **How reliable is the historical ERP data for decision-making?**
 
-At the time, I did not have direct access to the ERP's SQL database. I worked with limited Excel exports containing historical sales, vehicle intake and current stock data.
+<figure class="architecture">
+<img src="{{ '/assets/img/architecture/sales-pipeline-en.svg' | relative_url }}" alt="Data pipeline" loading="lazy">
+</figure>
 
-The goal of this MVP was therefore twofold:
+I defined the quality index as the average of price availability, Brand/Model/Engine completeness, `1 - Return Rate` and `1 - Generic Parts Rate`. I kept the technical donut separate: it also requires **Version**. The **intake ≤ sale** date check sits outside the index.
 
-1. **Measure the reliability of the available historical data.**
-2. **Demonstrate that ERP data + Excel + Power BI could already support better commercial decisions**, while providing a clear roadmap for a future SQL-based analytical model.
+I retained all phases for quality and Consolidation/Optimization for the commercial view. I separated brands by revenue from part families by units. When selecting a brand, stock remains a global reference; it does not represent that brand's inventory.
 
----
+## Results and scope
 
-# 1. Data Quality & Catalog Reliability — Overview
+I identified generic descriptions, missing technical attributes and inconsistencies in vehicle and brand data. I related those defects to top-selling families to guide which records to review first. I presented the MVP to management as a proof of concept and retained its quality and sales definitions as the reference for the documented analytical architecture.
 
-![Data Quality Overview](/assets/img/projects/ventas-historicas/01-data-quality-overview.png)
+The demo shows a **99% HIGH** index, approximately **98.6%** strict completeness, **€755.7K/€748.4K**, and a drill-down example of **€70,242, 180 units and ~€390 average price**. I preserve these visual results as demo values; they are not real revenue or quality improvements caused by a cloud migration. The documented outcome is analytical visibility, without measured savings or sales growth.
 
-The first page intentionally covers the **full historical dataset**, including the different ERP maturity phases:
+## Analytical flow and responsibilities
 
-- Pre-ERP
-- Transition
-- Consolidation
-- Optimization
+I documented preparation and consumption responsibilities while preserving the dashboard's business logic. The verified implementation is the Power BI/Power Query/DAX MVP; the lakehouse components describe its documented architecture.
 
-This makes it possible to evaluate not only current data quality, but also how reliable older records are before using them for commercial analysis.
+| Stage | Responsibility in the pipeline |
+|---|---|
+| Ingestion / Bronze | Preserve original exports in ADLS Gen2 and payloads in Delta Lake, with batch, file and source-row provenance. |
+| Preparation / Silver | Run PySpark on Databricks to normalize types, deduplicate and separate issues; persist results and quarantine in Delta. |
+| Modeling / Gold | Run dbt models and tests with `dbt-databricks` on Databricks SQL Warehouse; produce facts, dimensions and metrics in Delta tables. |
+| Orchestration | Use Airflow to coordinate ingestion, Databricks Jobs, dbt, checks, approval and Power BI refresh. |
+| Consumption | Connect Power BI Import to approved Gold and preserve interactive DAX semantics. |
 
-### Executive indicators
+The documented architecture separates sales, intake and stock-per-snapshot facts to avoid mixing grains. PySpark handles types, normalization and deduplication; dbt owns analytical SQL and tests. Airflow coordinates loads, jobs, checks and Power BI refresh. Batch/file/row provenance and reconciliation precede Gold promotion, while DAX retains the original filter and KPI semantics, including TREATAS.
 
-The overview combines:
+**Stack:** Python · SQL · PySpark · Databricks · Delta Lake · Azure Data Lake Gen2 · Apache Airflow · dbt · Power BI · DAX · Power Query. Documented SQL execution: dbt-databricks on Databricks SQL Warehouse.
 
-- **Net Revenue (Demo)**
-- **Historical Units Sold (Demo)**
-- **Average Selling Price (Demo)**
-- **Composite Data Quality Index**
+## Demo screenshots
 
-In the final demo view, the Data Quality Index reaches:
+![Data quality; demo dates and values]({{ '/assets/img/projects/ventas-historicas/01-data-quality-overview.png' | relative_url }})
 
-> **99% · HIGH**
+![Sales; demo dates and values]({{ '/assets/img/projects/ventas-historicas/02-sales-overview.png' | relative_url }})
 
-`Historical Units Sold` is intentionally shown as a broad historical reference. It provides scale and context for the dataset rather than acting as the denominator of every commercial KPI displayed elsewhere in the report.
+![Toyota drill-down; global stock and demo values]({{ '/assets/img/projects/ventas-historicas/03-toyota-drilldown.png' | relative_url }})
 
-**A note on scope:** although this page spans the full 2017–2032 range, most of the commercially usable revenue is concentrated in the more recent years. Narrowing the same view from 2017–2032 down to 2028–2032 only reduces Net Revenue from €755.7K to €748.4K — the older records add volume to the historical dataset, but relatively little to validated revenue. That's part of why the next page narrows its focus deliberately (see below).
 
----
+</details>
 
-## Data Quality Index
+</section>
 
-The composite score implemented in DAX combines four underlying factors:
+<section id="content-es" lang="es" data-portfolio-lang="es" markdown="1">
 
-1. **Price availability**
-2. **Technical-data completeness — Brand / Model / Engine**
-3. **Return-rate quality**  
-   Lower return rates increase the score.
-4. **Share of non-generic catalog records**  
-   Fewer generic part descriptions increase the score.
+Diseñé y construí un MVP Power BI de ventas históricas y calidad de catálogo con Power Query y DAX, y lo presenté a dirección. Relacioné defectos de datos con familias de relevancia comercial y documenté su arquitectura analítica con Python, SQL, PySpark, Databricks, Delta Lake, Azure Data Lake Gen2, Apache Airflow y dbt.
 
-At a high level:
+<details class="technical-details" markdown="1">
+<summary>Ver arquitectura, decisiones y resultados</summary>
 
-```text
-Data Quality Index
-    = Average(
-        Price Completeness,
-        Technical Completeness,
-        1 - Return Rate,
-        1 - Generic Parts Rate
-      )
-```
+Trabajé con exports ERP de ventas, entradas y stock; no hay un conteo documentado de filas efectivamente ingeridas por este pipeline. El inventario disponible no representa por sí solo su volumen procesado.
 
-This index was designed to summarize whether the filtered dataset was sufficiently reliable for business analysis.
+> **Demo:** transformé fechas, importes y volúmenes por confidencialidad. Los períodos 2017–2032 y 2028–2032 son fechas transformadas, no una cronología laboral ni un período real acreditado. Las cifras siguientes son valores demo.
 
-### Technical Data Completeness
+## Pipeline y decisiones técnicas
 
-The dashboard also exposes a stricter **Technical Data Completeness** classification.
+Preparé exports de ventas, entradas de vehículos y stock actual con Power Query. Revisé tipos, claves nulas y duplicadas, identificadores y cardinalidad. Tras intentar relaciones físicas uno a muchos, adopté dimensiones desconectadas y medidas DAX con `TREATAS` porque las claves históricas no sostenían relaciones fiables. Mantuve filtros por fecha, fase y marca, además del drill-down comercial.
 
-This visual is related to the technical-completeness component of the index, but it is **not the exact same calculation**.
 
-The donut requires:
 
-- Brand
-- Model
-- Version
-- Engine
+<figure class="architecture">
+<img src="{{ '/assets/img/architecture/sales-pipeline-es.svg' | relative_url }}" alt="Pipeline de datos" loading="lazy">
+</figure>
 
-while the component used inside the composite index requires Brand / Model / Engine.
+Definí el índice de calidad como promedio de disponibilidad de precio, completitud Brand/Model/Engine, `1 - Return Rate` y `1 - Generic Parts Rate`. Separé el donut técnico, que exige además **Version**, y el control **entrada ≤ venta**, que queda fuera del índice.
 
-In the current demo overview, approximately **98.6%** of the evaluated records meet the stricter completeness requirement.
+Conservé todas las fases para calidad y las fases Consolidation/Optimization para la vista comercial. Separé marcas por ingreso de familias por unidades. Al seleccionar una marca, el stock permanece como referencia global; no representa el inventario de esa marca.
 
-### Intake-to-sale Date Consistency
+## Resultados y alcance
 
-The second validation visual checks whether:
+Identifiqué descripciones genéricas, atributos técnicos ausentes e inconsistencias en datos de vehículos y marcas. Crucé esos defectos con las familias más vendidas para orientar qué registros revisar primero. Presenté el MVP a dirección como prueba de concepto y conservé sus definiciones de calidad y ventas como referencia para la arquitectura analítica documentada.
 
-> **Vehicle/part intake date ≤ sale date**
+La demo muestra un índice **99% HIGH**, completitud estricta de aproximadamente **98,6%**, importes **€755,7K/€748,4K** y un ejemplo de drill-down de **€70.242, 180 unidades y ~€390 de precio medio**. Conservo esos resultados visuales como demo; no son ingresos reales ni mejoras de calidad atribuibles a una migración cloud. El alcance documentado es analítico, sin ahorro o aumento de ventas medidos.
 
-This is an additional data-quality control and **is not included in the composite Data Quality Index**.
+## Flujo analítico y responsabilidades
 
-It exists to identify chronological inconsistencies that could compromise time-based analysis.
+Documenté las responsabilidades de preparación y consumo manteniendo la lógica de negocio del dashboard. La implementación verificada es el MVP Power BI/Power Query/DAX; los componentes lakehouse describen su arquitectura documentada.
 
----
+| Etapa | Responsabilidad en el pipeline |
+|---|---|
+| Ingesta / Bronze | Conservar exports originales en ADLS Gen2 y payloads en Delta Lake, con lote, archivo y fila de origen. |
+| Preparación / Silver | Ejecutar PySpark en Databricks para normalizar tipos, deduplicar y separar incidencias; persistir resultados y cuarentena en Delta. |
+| Modelado / Gold | Ejecutar modelos y tests dbt con `dbt-databricks` sobre Databricks SQL Warehouse; producir hechos, dimensiones y métricas en tablas Delta. |
+| Orquestación | Usar Airflow para coordinar ingesta, Jobs Databricks, dbt, controles, aprobación y refresh de Power BI. |
+| Consumo | Conectar Power BI Import a Gold aprobada y conservar la semántica interactiva DAX. |
 
-## What the quality analysis revealed
+La arquitectura documentada separa hechos de ventas, entradas y stock por snapshot para evitar mezclar granularidades. PySpark se ocupa de tipos, normalización y deduplicación; dbt concentra el SQL analítico y los tests. Airflow coordina cargas, jobs, controles y actualización Power BI. La procedencia por lote/archivo/fila y la conciliación preceden a la promoción Gold; DAX conserva los filtros y KPI originales, incluido TREATAS.
 
-The ERP exports showed several historical cataloging issues:
+**Stack:** Python · SQL · PySpark · Databricks · Delta Lake · Azure Data Lake Gen2 · Apache Airflow · dbt · Power BI · DAX · Power Query. Ejecución SQL documentada: dbt-databricks sobre Databricks SQL Warehouse.
 
-- Generic part descriptions
-- Missing technical attributes
-- Inconsistent vehicle information
-- Legacy records created under different operational standards
-- Provider-related labels appearing inside fields intended for vehicle brands in some atypical records
+## Capturas de la demo
 
-These issues were not equally important across the catalog.
+![Calidad de datos; fechas y valores demo]({{ '/assets/img/projects/ventas-historicas/01-data-quality-overview.png' | relative_url }})
 
-The **Top Selling Parts** ranking provided the business context needed to prioritize remediation.
+![Ventas; fechas y valores demo]({{ '/assets/img/projects/ventas-historicas/02-sales-overview.png' | relative_url }})
 
-High-volume families such as:
+![Drill-down Toyota; stock global y valores demo]({{ '/assets/img/projects/ventas-historicas/03-toyota-drilldown.png' | relative_url }})
 
-- Alternators
-- Front headlamps
-- Batteries
-- Starter motors
-- Rear lighting components
-- Window regulators
-- Wheel rims
 
-have more commercial impact than low-volume references.
+</details>
 
-That changed the question from:
-
-> "How do we clean the entire database?"
-
-to:
-
-> **"Which data should we improve first because it affects the products the business sells the most?"**
-
----
-
-# 2. Sales Performance — Overall View
-
-![Sales Performance Overview](/assets/img/projects/ventas-historicas/02-sales-overview.png)
-
-Once the reliability of the historical information had been evaluated, the second page moves into commercial performance.
-
-Unlike the quality page, the Sales Performance view is scoped to the two more mature ERP phases — **Consolidation** and **Optimization**. With no individual phase selected, both phases are included in the analysis. This scoping isn't arbitrary: as the data-quality page shows, older records contribute comparatively little to validated revenue, so commercial analysis focuses on the periods the business can act on with confidence.
-
-The page answers three questions quickly:
-
-> **How much are we selling? Which brands generate revenue? Which parts generate volume?**
-
----
-
-## Executive KPIs
-
-The commercial overview includes:
-
-- **Net Revenue**
-- **Units Sold**
-- **Average Selling Price**
-- **Current Parts in Stock**
-
-The demo values remain internally consistent.
-
-For example:
-
-```text
-Net Revenue / Units Sold
-≈ Average Selling Price
-```
-
-The stock KPI is intentionally treated as a **global inventory reference**, providing operational context alongside historical sales.
-
----
-
-## Monthly Net Revenue Trend
-
-The monthly chart shows revenue in true chronological order across the selected demo period.
-
-This provides a time-based view of commercial activity and makes it possible to identify:
-
-- periods of stronger demand,
-- quieter months,
-- revenue spikes,
-- and changes in commercial activity over time.
-
-The visual is descriptive at this stage: it shows **what happened**, while deeper explanations would require additional business variables.
-
----
-
-## Revenue drivers vs. volume drivers
-
-Two separate rankings were intentionally used.
-
-### Top 10 Brands by Net Revenue
-
-This answers:
-
-> **Which vehicle brands contribute the most monetary value?**
-
-The overview shows revenue concentrated among a relatively small group of brands, with Toyota leading the demo ranking, followed by other major manufacturers.
-
-### Top 20 Parts by Units Sold
-
-This answers a different question:
-
-> **Which product families move the most units?**
-
-The ranking is strongly represented by:
-
-- Bumpers
-- Headlamps
-- Wheel rims
-- Rear lighting
-- Mirrors
-- Body components
-
-This distinction matters.
-
-A vehicle brand can generate high revenue without leading unit volume, while a part family can rotate frequently without having the highest average selling price.
-
-The dashboard therefore provides a **first evidence-based layer** for prioritizing:
-
-- purchasing analysis,
-- dismantling decisions,
-- catalog improvement,
-- and pricing reviews.
-
-It does not yet calculate profitability — that requires additional cost information.
-
----
-
-## Current inventory as context
-
-Adding current inventory to the commercial view also exposed the next analytical gap:
-
-> **Sales volume alone is not enough to evaluate stock efficiency.**
-
-The next stage would require:
-
-- Stock age
-- Acquisition cost
-- Time-to-sale
-- Inventory turnover
-- Gross margin
-- Vehicle-level return
-
-Those variables would allow the company to distinguish:
-
-> **fast-moving inventory from capital potentially remaining immobilized.**
-
----
-
-# 3. Brand Drill-Down — Toyota Example
-
-![Toyota Drill-Down](/assets/img/projects/ventas-historicas/03-toyota-drilldown.png)
-
-The third view demonstrates how the same analytical model moves from an executive overview to a **brand-specific operational analysis**.
-
-Selecting Toyota recalculates:
-
-- Net Revenue
-- Units Sold
-- Average Selling Price
-- Monthly Revenue Trend
-- Top-selling parts
-
-The Top Brands visual collapses to the selected manufacturer, while the parts ranking reveals which components are driving demand within that vehicle population.
-
-In the demo example:
-
-- **€70,242 Net Revenue**
-- **180 Units Sold**
-- **€390 Average Selling Price**
-
-and:
-
-```text
-€70,242 / 180 ≈ €390
-```
-
-This keeps the demo internally consistent while protecting the original business values.
-
----
-
-## From executive BI to operational questions
-
-The Toyota drill-down shows strong demand around several exterior, lighting and body-related components.
-
-That allows the dashboard to support questions such as:
-
-> Which components from this brand historically move fastest?
-
-> Which references deserve better catalog coverage?
-
-> Which parts should receive more attention during dismantling and cataloging?
-
-> Where should pricing or stock analysis go deeper?
-
-The objective is not simply to say:
-
-> "Toyota performs well."
-
-It is to understand:
-
-> **which components inside the Toyota population are responsible for that performance.**
-
-### Global stock reference
-
-The **Parts in Stock** KPI intentionally remains unchanged when Toyota is selected.
-
-This is by design.
-
-It represents **global current inventory context**, not Toyota-specific stock, and therefore should not be interpreted as inventory belonging exclusively to the selected brand.
-
----
-
-# Modeling challenge
-
-The source data came from **limited ERP exports rather than direct SQL access**.
-
-The initial modeling approach was a conventional star schema.
-
-I created cleaned datasets for:
-
-- Historical Sales
-- Vehicle Intake
-- Current Stock
-
-and dimensions for:
-
-- Date
-- Vehicle
-- ERP/Data Quality Period
-
-The expected architecture was:
-
-```text
-Dimensions
-    ↓
-1 : *
-    ↓
-Fact tables
-```
-
-However, historical ERP records contained inconsistent vehicle keys and relationships across sales, stock and vehicle-intake exports.
-
-I validated:
-
-- Data types
-- Null keys
-- Duplicate keys
-- Vehicle identifiers
-- Cardinality
-- Alternative relationship strategies
-
-but Power BI still could not maintain the required physical one-to-many relationships reliably across the model.
-
----
-
-# Why I used TREATAS
-
-Rather than forcing unstable relationships, I moved to:
-
-> **Disconnected dimensions + DAX measures using `TREATAS`**
-
-Dimensions such as:
-
-- Date
-- ERP Phase
-- Vehicle
-
-remain logically separated from the fact tables.
-
-The required filter context is then applied inside the relevant measures at calculation time.
-
-Conceptually:
-
-```text
-User selects Year / ERP Phase / Brand
-                ↓
-        Disconnected Dimension
-                ↓
-             TREATAS
-                ↓
-     Sales / Vehicle / Stock context
-                ↓
-              KPI
-```
-
-This was a deliberate modeling decision after exhausting the physical-relationship approach — not the initial design choice.
-
-It allowed the dashboard to preserve intuitive slicers and business behavior despite limitations in the available ERP exports.
-
-With direct database access, the preferred production architecture would be a properly modeled SQL layer feeding a conventional dimensional model.
-
----
-
-# Business impact
-
-This MVP was used to demonstrate that useful business intelligence could be extracted from data that already existed inside the organization.
-
-Even without direct SQL access, **Excel + Power Query + DAX + Power BI** provided:
-
-- The first combined view of **historical sales performance, data quality and current stock context**
-- Visibility into where catalog-quality problems were concentrated
-- A way to prioritize remediation based on commercial relevance
-- Separation between revenue-driving brands and volume-driving parts
-- Brand-level drill-down for operational analysis
-- Evidence that a more mature data architecture could improve decision-making
-
-Most importantly, it provided a concrete internal example of what could become possible by connecting:
-
-> **ERP / SQL → Data Transformation → Power BI → Business Decisions**
-
-rather than relying only on operational ERP screens and manual Excel analysis.
-
----
-
-# Next stage
-
-The MVP also defined the roadmap for a more scalable analytical system:
-
-### Data architecture
-
-- Direct SQL access
-- Proper dimensional/star schema
-- Stable master keys for vehicles and parts
-- Automated refresh pipeline
-
-### Commercial analytics
-
-- Profitability by brand
-- Profitability by part family
-- Vehicle acquisition ROI
-- Average time-to-sale
-- Inventory turnover
-- Stock aging
-- Dead-stock detection
-- Pricing opportunities
-
-### Operational analytics
-
-- Which vehicles should receive dismantling priority?
-- Which parts should be cataloged first?
-- Which references need better technical data?
-- Which inventory is selling quickly?
-- Which inventory is consuming capital without enough rotation?
-
-The original dashboard was therefore not intended as the final analytical system.
-
-It was the **proof of concept that justified building one.**
-
----
-
-## Stack
-
-**Power BI · DAX · Power Query (M) · Excel · Dimensional Modeling · Data Quality**
-
-### Technical highlights
-
-- Historical ERP data cleaning
-- Power Query transformation pipelines
-- Composite Data Quality Index
-- Disconnected dimensions
-- Advanced DAX with `TREATAS`
-- Time-series analysis
-- Revenue vs. volume segmentation
-- Interactive brand drill-down
-- Confidential portfolio demo through transformed dates and values
-
----
-
-**Tags:** Power BI, DAX, Power Query, Business Intelligence, Data Analysis, Data Quality, Data Modeling, Automotive, Excel
+</section>

@@ -5,276 +5,91 @@ date: "2025-06-05 12:00:00 -0300"
 categories: [mvp, product]
 project_type: mvp
 image: "/assets/img/thumb.png"
-share-description: "Independently developed automotive homologation tool, validated in daily use by homologation technicians, that reduced vehicle technical documentation time from 40–50 minutes to around 15 minutes, processing 97 structured fields and generating DOCX files in 10 languages."
 tags: [React, TypeScript, FastAPI, Python, Supabase, Automotive Homologation, Vehicle Technical Data, Document Automation, Web Scraping, Human-in-the-Loop, DOCX Generation, Multilingual Application, WLTP, NEDC, Full-Stack MVP]
+share-description: "I independently built Vehicle Data Print: 97 fields and DOCX in 10 languages. Validated by three technicians; 40–50 to about 15 minutes per vehicle. Commercial use did not continue."
+subtitle: "I independently built Vehicle Data Print: 97 fields and DOCX in 10 languages. Validated by three technicians; 40–50 to about 15 minutes per vehicle. Commercial use did not continue."
+permalink: /mvp/product/2025/06/05/mvp-homologaciones.html
+bilingual: true
+title-es: "🚗 Vehicle Data Print — MVP de homologación automotriz"
+subtitle-es: "Desarrollé Vehicle Data Print de forma independiente: 97 campos y DOCX en 10 idiomas. Validado por tres técnicos; de 40–50 a unos 15 minutos por vehículo. Sin continuidad comercial."
+header-summary: "Independent product \u00b7 Validated with real users"
+header-summary-es: "Producto independiente · Validado con usuarios reales"
+excerpt: "I independently built Vehicle Data Print: 97 fields, DOCX in 10 languages and human review. Validated by three technicians; commercial use did not continue."
 ---
 
-**Independent product · Validated with real users · Not continued commercially**
+{% include portfolio-language.html %}
 
-A full-stack tool that automates vehicle technical data collection and multilingual DOCX generation for automotive homologation.
+
+<section id="content-en" lang="en" data-portfolio-lang="en" markdown="1">
+
+## English
+
+I independently designed and developed Vehicle Data Print from my automotive homologation experience. I brought vehicle technical data consolidation and document generation into a workflow that technicians could review. I offered it to COC Europe; I did not build it as part of my employment there.
 
 <!--more-->
 
-## The operational problem
+### Pipeline and technical decisions
 
-Automotive homologation technicians had to manually search public technical databases, compare information across multiple sources and transcribe vehicle specifications into technical documentation.
-
-The workflow required repetitive data entry and continuous value checking, which created three main problems:
-
-- processing each vehicle took approximately **40–50 minutes**;
-- repetitive transcription increased the risk of typing errors and fatigue-related mistakes;
-- producing technical documents in multiple languages required additional manual work.
-
-The same three automotive technicians who performed the manual workflow later used Vehicle Data Print during its operational validation.
-
-Vehicle Data Print is my own product, built on my hands-on experience as an Automotive Homologation Technician. I offered it to COC Europe, where it was validated in daily use. It was not built as part of my employment there.
-
----
-
-## What I built
-
-Vehicle Data Print is a functional full-stack MVP that collects, consolidates and prepares structured vehicle technical data for automotive homologation workflows.
-
-The application:
-
-1. receives up to three URLs from specialized public technical sources;
-2. validates and processes the requested sources;
-3. extracts vehicle specifications concurrently;
-4. transforms source-specific data into a canonical schema;
-5. merges the results using field-level priority rules;
-6. presents the consolidated values in an editable interface;
-7. allows the technician to review and correct every field;
-8. generates a final DOCX document in one of 10 supported languages;
-9. stores an auditable snapshot of each export.
-
-The current data model contains **97 structured vehicle technical fields**.
-
----
-
-## End-to-end workflow
+I accepted up to three URLs from public technical sources, validated inputs and extracted specifications concurrently with Python and BeautifulSoup. I transformed each source into a canonical schema of **97 structured fields** and resolved differences through field-level priorities, including specific fuel, emissions and towing-mass rules.
 
 ```text
-Public technical sources
-→ concurrent vehicle data extraction
-→ source-specific transformation
-→ field-level merging and prioritization
-→ technician review and correction
-→ language and document selection
-→ DOCX generation
-→ export snapshot stored in Supabase
+Up to three public sources → concurrent extraction → canonical schema
+→ merge rules → technician review and correction
+→ language-specific template → DOCX + exported-data snapshot
 ```
 
-The system does not blindly publish extracted information. Every final value remains editable before document generation, preserving human control over technically sensitive data.
+I built the frontend with React, TypeScript and Vite and the backend with FastAPI/Python. I integrated Supabase for authentication, PostgreSQL, template storage and user-specific history. Each export saved a snapshot of the submitted data in PostgreSQL; the DOCX was delivered to the user.
 
----
+I kept every field editable before export. I generated documents with `docxtpl` and Jinja2 using controlled templates and translations, without external translation or an LLM at runtime. I covered identification, dimensions, masses, engine, transmission, body, WLTP/NEDC/Euro emissions and specific hybrid and electric vehicle fields.
 
-## Real-world validation
+### Validation and historical results
 
-Vehicle Data Print was validated in a real operational environment at COC Europe:
+I developed the product over approximately **four months**. The documentation records daily use by **three homologation technicians**, approximately **125 vehicles processed in one month**, and a reduction from **40–50 minutes to around 15 minutes per vehicle**, with timing checked across **five vehicles**. Technicians retained final review and I reduced repetitive transcription; I have no quantified error-rate measurement.
 
-- **3 automotive homologation technicians** used the application;
-- the tool was used **daily**;
-- approximately **125 vehicles** were processed in one month;
-- the time per vehicle decreased from **40–50 minutes to around 15 minutes**;
-- the time measurement was checked across five different vehicles;
-- the system reduced repetitive manual data entry and transcription errors.
+I generated DOCX documents in **10 languages**: English, German, Portuguese, Italian, French, Dutch, Swedish, Romanian, Polish and Czech. These are document languages, separate from the portfolio's ES/EN versions.
 
-The most valuable outcomes for users were:
+**Status:** independent product validated with real users; commercial use did not continue because no subscription agreement was reached. It is not currently in operational use. I retain the original stack and the validation-period results.
 
-- faster processing;
-- lower manual workload;
-- consistent document generation;
-- support for 10 languages.
+### Public evidence and original stack
 
----
+The [sanitized repository](https://github.com/MatiasMaher78/vehicle-data-print-portfolio) simplifies scrapers, transformations and rules; it excludes private DOCX templates. The [demo](https://www.youtube.com/watch?v=9V5ZQLSo84M) shows the workflow with anonymized vehicle data according to the original description.
 
-## Architecture
+**React · TypeScript · Vite · FastAPI · Python · Supabase · PostgreSQL · BeautifulSoup · Concurrent Web Scraping · docxtpl · Jinja2 · DOCX Generation · JWT Authentication.**
 
-### Frontend
+</section>
 
-The user interface was built with **React and TypeScript**.
+<section id="content-es" lang="es" data-portfolio-lang="es" markdown="1">
 
-It provides:
+## Español
 
-- authenticated access;
-- URL input for technical data sources;
-- editable field-by-field review;
-- source values and consolidated values;
-- document language selection;
-- confirmation before export;
-- download history;
-- local draft persistence.
+Diseñé y desarrollé Vehicle Data Print de forma independiente a partir de mi experiencia en homologación automotriz. Consolidé datos técnicos de vehículos y generación documental en un flujo revisable por el técnico. Lo ofrecí a COC Europe; no fue un desarrollo realizado como parte de mi empleo allí.
 
-### Backend
+### Pipeline y decisiones técnicas
 
-The backend was built with **FastAPI and Python**.
+Recibía hasta tres URLs de fuentes técnicas públicas, validaba las entradas y extraía especificaciones de forma concurrente con Python y BeautifulSoup. Transformaba cada fuente a un esquema de **97 campos estructurados** y resolvía diferencias mediante prioridades por campo, con reglas específicas para combustible, emisiones y masas remolcables.
 
-Its responsibilities include:
+```text
+Hasta tres fuentes públicas → extracción concurrente → esquema canónico
+→ reglas de combinación → revisión y corrección del técnico
+→ plantilla por idioma → DOCX + snapshot de datos exportados
+```
 
-- URL processing;
-- concurrent web scraping;
-- HTML parsing;
-- data transformation;
-- field-level merge rules;
-- document generation;
-- authentication integration;
-- export history and audit data.
+Construí la interfaz con React, TypeScript y Vite, y el backend con FastAPI/Python. Integré Supabase para autenticación, PostgreSQL, almacenamiento de plantillas y un historial por usuario. Cada exportación guardaba un snapshot de los datos enviados en PostgreSQL; el DOCX se entregaba al usuario.
 
-### Data and platform services
+Mantuve todos los campos editables antes de exportar. Generé los documentos con `docxtpl` y Jinja2 usando plantillas y traducciones controladas, sin traducción externa ni LLM en runtime. Cubrí identificación, dimensiones, masas, motor, transmisión, carrocería, emisiones WLTP/NEDC/Euro y campos específicos para híbridos y eléctricos.
 
-**Supabase** provides:
+### Validación y resultados históricos
 
-- authentication;
-- PostgreSQL persistence;
-- DOCX template storage;
-- export snapshots;
-- user-specific download history.
+Desarrollé el producto durante aproximadamente **cuatro meses**. La documentación registra uso diario por **tres técnicos de homologación**, unos **125 vehículos procesados en un mes** y una reducción de **40–50 minutos a unos 15 minutos por vehículo**, con tiempos contrastados en **cinco vehículos**. Los técnicos conservaron la revisión final y reduje la transcripción repetitiva; no dispongo de una tasa cuantificada de errores.
 
-### Document generation
+Generé DOCX en **10 idiomas**: inglés, alemán, portugués, italiano, francés, neerlandés, sueco, rumano, polaco y checo. Estos son idiomas de documentos, distintos de las versiones ES/EN del portfolio.
 
-The application uses predefined DOCX templates rendered through **docxtpl and Jinja2**.
+**Estado:** producto independiente validado con usuarios reales; no continuó comercialmente porque no se alcanzó un acuerdo sobre la suscripción. No está actualmente en uso operativo. Conservo el stack original y los resultados del período de validación.
 
-One template is maintained for each supported language, allowing document layout and terminology to remain controlled and consistent.
+### Evidencia pública y stack original
 
----
+El [repositorio sanitizado](https://github.com/MatiasMaher78/vehicle-data-print-portfolio) simplifica scrapers, transformaciones y reglas; no incluye las plantillas DOCX privadas. La [demo](https://www.youtube.com/watch?v=9V5ZQLSo84M) muestra el flujo con datos de vehículo anonimizados según la descripción original.
 
-## Key architecture decisions
+**React · TypeScript · Vite · FastAPI · Python · Supabase · PostgreSQL · BeautifulSoup · Concurrent Web Scraping · docxtpl · Jinja2 · DOCX Generation · JWT Authentication.**
 
-### Multi-source data consolidation
-
-Vehicle technical information can differ between public sources.
-
-Instead of trusting one global source, the system applies explicit priority rules at field level. Specific values, such as fuel type, particulate emissions and trailer mass, use dedicated merge logic.
-
-### Human-in-the-loop review
-
-All consolidated values remain editable before export.
-
-This design reduces repetitive work without removing the technician from the final technical decision.
-
-### Deterministic multilingual generation
-
-The runtime does not depend on an external translation API or LLM.
-
-The system uses controlled document templates and predefined translations for supported enumerated values. This keeps output predictable and avoids translation costs during document generation.
-
-### Auditable export snapshots
-
-Each generated document stores a snapshot of the submitted data in PostgreSQL.
-
-This provides traceability of what information was used for every export, even though the generated DOCX file itself is delivered directly to the user.
-
----
-
-## Automotive data coverage
-
-The application processes 97 structured fields across areas including:
-
-- vehicle identification;
-- dimensions and body structure;
-- masses and loads;
-- engine and propulsion;
-- transmission and chassis;
-- body configuration;
-- emissions and regulatory data;
-- consumption and efficiency.
-
-The implemented regulatory data model includes:
-
-- **WLTP**
-- **NEDC**
-- **Euro emissions formats**
-
-The system also contains dedicated handling for hybrid and electric vehicle fields.
-
----
-
-## Multilingual document generation
-
-Vehicle Data Print generates DOCX documents in 10 languages:
-
-- English
-- German
-- Portuguese
-- Italian
-- French
-- Dutch
-- Swedish
-- Romanian
-- Polish
-- Czech
-
-The use of controlled templates improves terminology consistency and reduces the manual work required to prepare multilingual technical documentation.
-
----
-
-## Business impact
-
-- Reduced processing time from **40–50 minutes to around 15 minutes per vehicle**.
-- Processed approximately **125 vehicles in one month**.
-- Supported **3 concurrent automotive homologation technicians**.
-- Reduced repetitive manual data entry.
-- Reduced typing errors caused by transcription and fatigue.
-- Consolidated data from multiple sources into one review interface.
-- Generated consistent technical documents in **10 languages**.
-- Converted a real manual workflow into a validated digital product.
-
----
-
-## My role
-
-I designed and built the product end-to-end as an independent developer, combining automotive homologation knowledge with full-stack development.
-
-My work included:
-
-- operational workflow analysis;
-- automotive data modeling;
-- multi-source web scraping;
-- transformation and merge rules;
-- React and TypeScript frontend development;
-- FastAPI backend development;
-- Supabase integration;
-- authentication and persistence;
-- multilingual DOCX generation;
-- human-in-the-loop workflow design;
-- deployment and real-user validation.
-
-LLMs were used as development accelerators for architecture exploration, implementation support and iteration, but they are not part of the production runtime.
-
----
-
-## Product status
-
-`Independent product · Validated with real users · Not continued commercially`
-
-The product was developed over approximately four months and validated through daily use by COC Europe technicians with real vehicle data.
-
-It did not continue after the validation period because no agreement was reached on the subscription terms. It was not discontinued because of a failure in its core technical workflow. It is not currently in operational use.
-
----
-
-## Product demo
-
-The demo uses anonymized real vehicle data and shows the complete workflow from source URLs to the final multilingual DOCX document.
-
-[Watch the Vehicle Data Print demo](https://www.youtube.com/watch?v=9V5ZQLSo84M)
-
----
-
-## Results
-
-- 97 structured technical fields.
-- 10 supported document languages.
-- 3 real automotive homologation users.
-- Approximately 125 vehicles processed in one month.
-- Daily operational use during validation.
-- Processing time reduced to around 15 minutes per vehicle.
-- Human review retained before every export.
-- Private source-code repository; a sanitized portfolio version is available on [GitHub](https://github.com/MatiasMaher78/vehicle-data-print-portfolio).
-- Functional full-stack MVP validated with real-world automotive data.
-
----
-
-## Stack
-
-**React** · **TypeScript** · **Vite** · **FastAPI** · **Python** · **Supabase** · **PostgreSQL** · **BeautifulSoup** · **Concurrent Web Scraping** · **docxtpl** · **Jinja2** · **DOCX Generation** · **JWT Authentication**
+</section>

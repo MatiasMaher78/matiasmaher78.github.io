@@ -12,6 +12,24 @@
   --cv: #7C3AED;          /* Computer Vision / AI Systems */
 }
 
+/* Bilingual case studies reuse the existing palette and content width. */
+[data-portfolio-lang][hidden] { display: none !important; }
+[data-portfolio-copy-lang][hidden] { display: none !important; }
+.portfolio-language { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin: 1rem 0 1.5rem; }
+.portfolio-language a { border: 1px solid var(--primary); border-radius: 999px; padding: .4rem .8rem; color: var(--primary); }
+.portfolio-language a[aria-current="true"] { color: white; background: var(--primary); }
+.portfolio-language a:focus-visible, .technical-details summary:focus-visible { outline: 3px solid var(--highlight); outline-offset: 3px; }
+.evidence-state { border-left: 4px solid var(--accent); background: var(--bg-surface); padding: .9rem 1rem; margin: 1rem 0; }
+.evidence-state.proposed { border-left-color: var(--highlight); }
+.architecture { margin: 1.5rem 0; }
+.architecture img { display: block; width: 100%; height: auto; border: 1px solid var(--border-soft); border-radius: .5rem; background: white; }
+.architecture figcaption { font-size: .9rem; color: var(--text-secondary); margin-top: .5rem; }
+.technical-details { margin: 1.5rem 0; padding: 1rem; background: var(--bg-surface); border: 1px solid var(--border-soft); border-radius: .5rem; }
+.technical-details summary { cursor: pointer; color: var(--primary); font-weight: 600; }
+[data-portfolio-lang] { overflow-wrap: anywhere; }
+[data-portfolio-lang] table { display: block; max-width: 100%; overflow-x: auto; }
+[data-portfolio-lang] pre { max-width: 100%; overflow-x: auto; }
+
 /* =========================
    Base
 ========================= */

@@ -1,0 +1,7 @@
+{% if page.header-summary %}
+  <span lang="en" data-portfolio-copy-lang="en">{{ page.header-summary | strip_html }}</span><span lang="es" data-portfolio-copy-lang="es">{{ page.header-summary-es | strip_html }}</span>
+{% elsif page.subtitle-es %}
+  <span lang="en" data-portfolio-copy-lang="en">{{ page.subtitle | strip_html }}</span><span lang="es" data-portfolio-copy-lang="es">{{ page.subtitle-es | strip_html }}</span>
+{% else %}
+  {{ page.subtitle | strip_html }}
+{% endif %}

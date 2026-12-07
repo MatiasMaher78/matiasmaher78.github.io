@@ -11,3 +11,7 @@ ehthumbs.db
 Gemfile.lock
 
 beautiful-jekyll-theme-*.gem
+
+# Local editorial material and private practice plans; never publish.
+/portfolio-modernization/
+/debug.log

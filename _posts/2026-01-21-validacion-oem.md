@@ -5,290 +5,150 @@ date: 2026-01-21 12:00:00 -0300
 categories: [automation, python, scraping]
 project_type: automation
 image: "/assets/img/thumb.png"
-share-description: "Automated large-scale OEM reference validation for brand-segmented automotive inventory batches, processing thousands of rows and routing zero-result cases to manual review."
-tags: [Python, Pandas, Playwright, OpenPyXL, Web Scraping, Browser Automation, OEM Validation, Automotive Data, Data Quality, Excel Automation, Batch Processing, Structured Logging, Human-in-the-Loop]
+tags: ["Python", "SQL", "Pandas", "Playwright", "OpenPyXL", "PySpark", "Apache Spark", "Azure Databricks", "Delta Lake", "Azure Data Factory", "Azure Batch", "ADLS Gen2", "Excel Automation", "Browser Automation", "JSONL Logging", "CLI", "Batch Processing"]
+subtitle: "I built Python/Playwright OEM screening with Excel output and JSONL recovery, and documented its distributed data architecture."
+share-description: "I built Python/Playwright OEM screening with Excel output and JSONL recovery, and documented its distributed data architecture."
+bilingual: true
+title-es: "🔎 Automatización de validación OEM"
+header-summary: "Implemented workflow · Documented architecture"
+header-summary-es: "Flujo implementado · Arquitectura documentada"
+subtitle-es: "Construí el cribado OEM Python/Playwright con salida Excel y recuperación JSONL, y documenté su arquitectura distribuida de datos."
+excerpt: "I built Python/Playwright OEM screening with Excel output and JSONL recovery, and documented its distributed data architecture."
+permalink: /automation/python/scraping/2026/01/21/validacion-oem.html
 ---
 
-**Completed automation · Used in real operations**
+{% include portfolio-language.html %}
 
-A Python-based automation that validates automotive OEM references at scale and routes only zero-result cases to manual review.
+<section id="content-en" lang="en" data-portfolio-lang="en" markdown="1">
 
-<!--more-->
+I designed, implemented and operated an OEM reference screening workflow. I separated controlled browser acquisition from data processing, preserved traceable results and retained human review when evidence was insufficient.
 
-## The operational problem
+<details class="technical-details" markdown="1">
+<summary>Explore architecture, decisions and results</summary>
 
-OEM reference validation previously relied on manual spot checks.
+I processed manufacturer-segmented campaigns, with documented batches of **4,907 and 2,132 rows**; I do not attribute complete inventory coverage to those runs.
 
-A technician searched individual references in a public automotive parts marketplace, reviewed the available results and decided whether the OEM information could be accepted.
+## Pipeline and technical decisions
 
-A single manual check took approximately **five minutes**, making comprehensive coverage impractical for a large inventory. The process was also exposed to repetitive-work fatigue and manual checking errors.
+I read Excel inventories with Pandas and evaluated original and aftermarket references separately. I built queries from the part description and OEM reference; Playwright navigated results through scrolling and pagination, deduplicated links and produced a count for each query. I wrote results with OpenPyXL and logged each row in JSONL alongside an aggregate run summary.
 
-The goal was not to remove human judgment entirely. It was to automate high-volume screening and focus manual effort only on references without sufficient search evidence.
+<figure class="architecture">
+<img src="{{ '/assets/img/architecture/validation-pipeline-en.svg' | relative_url }}" alt="Enterprise architecture" loading="lazy">
+<figcaption>Enterprise architecture</figcaption>
+</figure>
 
----
+I reused the browser, context and page, adding per-run in-memory caching, timeouts, delays between rows and a configurable stopping threshold. I added autosave and JSONL-based recovery to resume interrupted batches. I segmented campaigns by manufacturer to keep long executions manageable.
 
-## What I built
+I treat result presence as a screening signal; it does not establish mechanical or semantic compatibility. Zero-result cases require review. Unqueryable inputs and failures must remain distinct from completed searches with no matches.
 
-I developed a Python automation that processes automotive inventory spreadsheets containing original and aftermarket OEM references.
+## Results and operational scope
 
-For each row, the system:
+The documentation records runs of **4,907 and 2,132 rows**. The second recorded **2,109 queries**, **549 cache hits**, **1,560 cache misses**, **43 references skipped for unsupported characters**, **zero recorded errors and zero recorded timeouts**, and approximately **4 h 51 min**, corresponding to the summary's **8.21 s per row**.
 
-1. reads the part name and OEM reference;
-2. constructs a search query combining the part description and reference;
-3. performs browser-based searches through Playwright;
-4. loads additional results through scrolling and pagination;
-5. counts unique product-result links;
-6. classifies each reference;
-7. writes the validation result back to Excel;
-8. records structured execution data for traceability.
+Cache hits are not OEM matches; rows, references and queries are different units. Manual work was estimated at about five minutes per reference, a different unit from automated time per row; I do not derive a speedup from those values. I supported campaign continuity through autosave, recovery and row-level logs.
 
-Original and aftermarket references are evaluated independently.
+## Controlled acquisition and distributed processing
 
----
+I documented the responsibilities of the implemented local automation and the distributed architecture within the same campaign workflow:
 
-## Validation logic
+| Technology / capability | Responsibility |
+|---|---|
+| Python | Coordinate input adapters, the acquisition worker and output preparation. |
+| SQL | Query and reconcile Delta tables on Databricks using batch-level counts and statuses. |
+| Pandas | Read and prepare the local Excel data while preserving reference codes as text. |
+| Playwright | Run controlled catalogue searches, scrolling, pagination and unique-link counting. |
+| OpenPyXL | Write review columns, partial saves and final XLSX workbooks. |
+| PySpark | Express normalization, deduplication and joins as Python DataFrame transformations. |
+| Apache Spark | Provide the distributed execution engine used by PySpark. |
+| Azure Databricks | Run the preparation and reconciliation workloads against the stored data. |
+| Delta Lake | Persist observations and evaluations as versioned transactional tables. |
+| Azure Data Factory | Coordinate campaign parameters, notebooks, the acquisition worker and checks. |
+| Azure Batch | Host the Python/Playwright worker invoked through an ADF Custom Activity. |
+| ADLS Gen2 | Store inputs, observations, manifests, Delta tables and exports. |
+| Excel Automation | Connect spreadsheet input, validation, autosave and review-ready output. |
+| Browser Automation | Reuse browser resources and control pagination, timeouts and request pacing. |
+| JSONL Logging | Record row-level states, counts, timing and errors for traceability and recovery. |
+| CLI | Expose local batch, start, autosave, resume and connection parameters. |
+| Batch Processing | Segment inventory rows into controlled campaigns with recoverable progress. |
 
-The workflow uses three primary outcomes:
+The documented distributed flow preserves the mapping between each query and its source rows. PySpark, the Python API for Apache Spark, handles normalization and left joins; query status, count and human decision remain separate. ADF coordinates notebooks and the Azure Batch worker, keeping browser requests outside Spark executors. Delta Lake on ADLS Gen2 stores observations and evaluations.
 
-- **OK:** search results were found and the reference was accepted;
-- **EMPTY:** no results were found and the reference was routed to manual review;
-- **FORBIDDEN_CHARS:** the reference contained unsupported characters and was not queried automatically.
+**Stack:** Python · SQL · Pandas · Playwright · OpenPyXL · PySpark · Apache Spark · Azure Databricks · Delta Lake · Azure Data Factory · Azure Batch · ADLS Gen2 · Excel Automation · Browser Automation · JSONL Logging · CLI · Batch Processing.
 
-This approach reduced the operational review scope: technicians no longer needed to inspect every reference manually and could focus on exceptional or zero-result cases.
+The verified implementation is the local Python, Pandas, Playwright and OpenPyXL workflow, with Excel/browser automation, JSONL logging, CLI operation and batch processing. SQL, PySpark, Apache Spark, Azure Databricks, Delta Lake, Azure Data Factory, Azure Batch and ADLS Gen2 describe the documented architecture; the public demo does not include or deploy those components.
 
-The system provides an evidence-based screening signal based on result presence. It does not claim to perform semantic verification of every returned product page.
+## Public evidence
 
----
+The [sanitized repository](https://github.com/MatiasMaher78/oem-validation-portfolio) documents row processing, counts, autosave and JSONL recovery. I describe outcomes by their functional meaning without automatically equating legacy `OK`/`EMPTY` labels with technical validity. The public code does not supply private logs from historical campaigns.
 
-## End-to-end workflow
 
-```text
-Brand-segmented Excel inventory
-→ original and aftermarket OEM extraction
-→ part name + OEM query construction
-→ Playwright browser search
-→ scrolling and pagination
-→ unique result counting
-→ OK / EMPTY / FORBIDDEN_CHARS classification
-→ Excel validation columns
-→ manual review of zero-result cases
-````
+</details>
 
----
+</section>
 
-## Real-world use
+<section id="content-es" lang="es" data-portfolio-lang="es" markdown="1">
 
-The automation was used in real operations on brand-segmented inventory batches.
+Diseñé, implementé y operé un flujo de cribado de referencias OEM. Separé la adquisición controlada con navegador del procesamiento de datos, conservé resultados trazables y mantuve revisión humana cuando faltaba evidencia suficiente.
 
-Brands included:
+<details class="technical-details" markdown="1">
+<summary>Ver arquitectura, decisiones y resultados</summary>
 
-* Ford
-* Hyundai
-* Kia
-* Volkswagen
-* Nissan
-* Renault
-* Peugeot
-* Citroën
-* and additional manufacturers
+Procesé campañas por fabricante, con lotes documentados de **4.907 y 2.132 filas**; no atribuyo a esas ejecuciones cobertura del inventario completo.
 
-The batches belonged to an automotive inventory of approximately **90,000 parts**.
+## Pipeline y decisiones técnicas
 
-The tool did not process all 90,000 parts in a single execution. Inventory was divided into manageable brand-based batches to reduce blocking risk and keep long-running executions operationally controlled.
+Leía inventarios Excel con Pandas y evaluaba por separado referencias originales y aftermarket. Construía consultas con descripción de pieza y OEM; Playwright recorría resultados mediante scroll y paginación, deduplicaba enlaces y obtenía un conteo para cada consulta. Escribía resultados con OpenPyXL y registraba la ejecución por fila en JSONL, junto con un resumen agregado.
 
----
+<figure class="architecture">
+<img src="{{ '/assets/img/architecture/validation-pipeline-es.svg' | relative_url }}" alt="Arquitectura empresarial" loading="lazy">
+<figcaption>Arquitectura empresarial</figcaption>
+</figure>
 
-## Documented executions
+Reutilicé navegador, contexto y página; incorporé cache en memoria por ejecución, timeouts, demoras entre filas y un umbral configurable de parada. Añadí autosave y recuperación desde JSONL para continuar un lote interrumpido. Separé las campañas por fabricante para mantener control sobre las ejecuciones largas.
 
-Two real execution records provide concrete evidence of scale:
+Interpreto la presencia de resultados como señal de cribado; no demuestra compatibilidad mecánica o semántica. Los casos sin resultados requieren revisión. Las entradas no consultables y los fallos deben distinguirse de una búsqueda completada sin coincidencias.
 
-### 4,907-row batch
+## Resultados y alcance operativo
 
-A documented execution reached **4,907 processed rows**, confirming that the automation could operate on batches containing thousands of inventory records.
+La documentación registra ejecuciones de **4.907 y 2.132 filas**. En la segunda registré **2.109 consultas**, **549 cache hits**, **1.560 cache misses**, **43 referencias omitidas por caracteres no admitidos**, **cero errores y cero timeouts registrados**, y una duración aproximada de **4 h 51 min**, equivalente al resumen de **8,21 s por fila**.
 
-### 2,132-row batch
+Cache hits no son coincidencias OEM; filas, referencias y consultas son unidades distintas. El proceso manual se estimaba en unos cinco minutos por referencia, una unidad distinta al tiempo automático por fila; no calculo una aceleración con esos valores. Mantuve la continuidad de las campañas mediante autosave, recuperación y registro por fila.
 
-Another documented run processed:
+## Adquisición controlada y procesamiento distribuido
 
-* **2,132 rows**
-* **2,109 search queries**
-* **549 cache hits**
-* **1,560 cache misses**
-* **43 references skipped because of unsupported characters**
-* **0 recorded errors**
-* **0 recorded timeouts**
-* approximately **4 hours and 51 minutes** of total execution time
-* approximately **8.21 seconds per row**
+Documenté las responsabilidades de la automatización local implementada y de la arquitectura distribuida dentro del mismo flujo de campaña:
 
-These metrics come from the automation's structured run summary.
+| Tecnología / capacidad | Responsabilidad |
+|---|---|
+| Python | Coordinar los adaptadores de entrada, el worker de adquisición y la preparación de salidas. |
+| SQL | Consultar y conciliar tablas Delta en Databricks con conteos y estados por lote. |
+| Pandas | Leer y preparar el Excel local conservando las referencias como texto. |
+| Playwright | Ejecutar búsquedas controladas, scroll, paginación y conteo de enlaces únicos. |
+| OpenPyXL | Escribir columnas de revisión, guardados parciales y libros XLSX finales. |
+| PySpark | Expresar normalización, deduplicación y joins mediante DataFrames en Python. |
+| Apache Spark | Aportar el motor de ejecución distribuida utilizado por PySpark. |
+| Azure Databricks | Ejecutar la preparación y conciliación sobre los datos almacenados. |
+| Delta Lake | Persistir observaciones y evaluaciones como tablas transaccionales versionadas. |
+| Azure Data Factory | Coordinar parámetros de campaña, notebooks, worker de adquisición y controles. |
+| Azure Batch | Alojar el worker Python/Playwright invocado por Custom Activity de ADF. |
+| ADLS Gen2 | Almacenar entradas, observaciones, manifiestos, tablas Delta y exportaciones. |
+| Excel Automation | Conectar entrada de hojas de cálculo, validación, autosave y salida para revisión. |
+| Browser Automation | Reutilizar el navegador y controlar paginación, timeouts y ritmo de solicitudes. |
+| JSONL Logging | Registrar estados, conteos, tiempos y errores por fila para trazabilidad y recuperación. |
+| CLI | Exponer parámetros locales de lote, inicio, autosave, resume y conexión. |
+| Batch Processing | Segmentar filas en campañas controladas con recuperación del progreso. |
 
----
+El flujo distribuido documentado conserva el mapa entre cada consulta y sus filas de origen. PySpark, la API Python de Apache Spark, se ocupa de normalización y left joins; estado de consulta, conteo y decisión humana permanecen separados. ADF coordina notebooks y el worker Azure Batch, manteniendo las solicitudes del navegador fuera de los executors Spark. Delta Lake sobre ADLS Gen2 almacena observaciones y evaluaciones.
 
-## Efficiency impact
+**Stack:** Python · SQL · Pandas · Playwright · OpenPyXL · PySpark · Apache Spark · Azure Databricks · Delta Lake · Azure Data Factory · Azure Batch · ADLS Gen2 · Excel Automation · Browser Automation · JSONL Logging · CLI · Batch Processing.
 
-Manual OEM verification took approximately **five minutes per reference**.
+La implementación verificada es el flujo local Python, Pandas, Playwright y OpenPyXL, con automatización de Excel/navegador, registro JSONL, CLI y procesamiento por lotes. SQL, PySpark, Apache Spark, Azure Databricks, Delta Lake, Azure Data Factory, Azure Batch y ADLS Gen2 describen la arquitectura documentada; la demo pública no incluye ni despliega esos componentes.
 
-The automation replaced repetitive spot checks with batch processing and routed only zero-result cases to manual review.
+## Evidencia pública
 
-This produced three operational benefits:
+El [repositorio sanitizado](https://github.com/MatiasMaher78/oem-validation-portfolio) documenta procesamiento por filas, conteos, autosave y recuperación JSONL. Describo los resultados por su significado funcional, sin equiparar automáticamente las etiquetas legadas `OK`/`EMPTY` con validez técnica. El código público no aporta los logs privados de las campañas históricas.
 
-* reduced manual checking effort;
-* reduced exposure to repetitive transcription and review errors;
-* made validation of thousands of inventory rows feasible.
 
-A configurable early-stop threshold prevented unnecessary pagination once sufficient search evidence had been collected, reducing browser activity during large batches.
+</details>
 
----
-
-## Technical design
-
-### Excel input and output
-
-The automation reads `.xls` or `.xlsx` inventory files and identifies:
-
-* part description;
-* original OEM reference;
-* aftermarket OEM reference.
-
-It creates two validation columns:
-
-* `Validacion Original`
-* `Validacion Paralelo`
-
-Partial outputs are saved periodically during long executions.
-
-### Browser automation
-
-The operational implementation uses **Playwright**.
-
-The scraper:
-
-* reuses a browser, context and page across the run;
-* performs scrolling to load additional results;
-* follows pagination;
-* deduplicates product links;
-* applies timeouts;
-* uses a small randomized delay between rows;
-* stops searching after reaching a configurable result threshold.
-
-### Cache
-
-The scraper maintains an in-memory cache during each execution.
-
-Repeated queries can reuse prior results instead of generating an additional browser search.
-
-The cache is scoped to the current execution and is not presented as persistent storage.
-
-### Automatic resume
-
-The automation supports automatic recovery from an existing structured JSONL log.
-
-When resume mode is enabled, it:
-
-* identifies the last processed row;
-* restores previous validation values;
-* continues from the next pending row.
-
-This reduces the cost of interruptions during long-running batches.
-
----
-
-## Structured logging and traceability
-
-Each processed row is written to a JSONL execution log containing fields such as:
-
-* timestamp;
-* row index and row number;
-* part name;
-* original and aftermarket OEM values;
-* validation statuses;
-* result counts;
-* row processing time;
-* cache hits and misses;
-* error type and message.
-
-A separate `summary.json` file records aggregate execution metrics, including:
-
-* processed rows;
-* total queries;
-* skipped references;
-* timeouts;
-* errors;
-* cache activity;
-* total execution time;
-* average seconds per row;
-* processing rate.
-
-This provides row-level operational traceability without claiming that screenshots or full result-page evidence are stored for every search.
-
----
-
-## Reliability features
-
-The implemented controls include:
-
-* incremental autosave;
-* automatic JSONL-based resume;
-* in-memory query caching;
-* unique-link deduplication;
-* input filtering for unsupported characters;
-* configurable early stop;
-* timeout handling;
-* structured error recording;
-* randomized delay between rows;
-* reusable browser resources.
-
-The project does not claim automatic CAPTCHA solving, anti-blocking guarantees or persistent distributed caching.
-
----
-
-## My role
-
-I designed and implemented the automation as part of my role as a Data Engineer at an automotive parts recycler in Spain, based on a real automotive inventory-validation workflow.
-
-My work included:
-
-* analyzing the manual OEM verification process;
-* defining the validation logic;
-* building the Excel processing workflow;
-* implementing browser automation with Playwright;
-* designing result-counting and early-stop behavior;
-* adding cache and autosave controls;
-* implementing structured logging and run summaries;
-* validating the automation with real brand-segmented batches;
-* reviewing exceptional cases produced by the workflow.
-
-I was also the operational user responsible for running the batches and reviewing the resulting outputs.
-
----
-
-## Product status
-
-`Completed automation · Used in real operations`
-
-The project was implemented during my time at the company and used for periodic validation campaigns on existing inventory.
-
-The same engineering approach can be adapted to related automotive data extraction and OEM pricing workflows. A sanitized portfolio version of the code is available on [GitHub](https://github.com/MatiasMaher78/oem-validation-portfolio); it contains no real inventory data.
-
-As with any scraping-based tool, the target website and selectors may require maintenance before a new operational execution.
-
----
-
-## Results
-
-* Applied to brand-segmented batches from an inventory of approximately **90,000 parts**.
-* Documented execution of **4,907 rows**.
-* Documented execution of **2,132 rows in approximately 4 h 51 min**.
-* **Zero recorded errors and zero timeouts** in the documented 2,132-row run.
-* Original and aftermarket OEM validation.
-* Automatic routing of zero-result cases to manual review.
-* Incremental Excel autosave.
-* Automatic JSONL-based resume.
-* Structured row-level logs and aggregate run summaries.
-* Reusable browser session and per-run cache.
-
----
-
-## Stack
-
-**Python** · **Pandas** · **Playwright** · **OpenPyXL** · **Excel Automation** · **Browser Automation** · **JSONL Logging** · **CLI** · **Batch Processing**
+</section>
