@@ -2,8 +2,8 @@
 
 <div id="beautifuljekyll-search-overlay">
 
-  <div id="nav-search-exit" title="Exit search">✕</div>
-  <input type="text" id="nav-search-input" placeholder="Search">
+  <button type="button" id="nav-search-exit" title="Exit search" aria-label="Exit search" data-portfolio-title-en="Exit search" data-portfolio-title-es="Cerrar búsqueda" data-portfolio-aria-en="Exit search" data-portfolio-aria-es="Cerrar búsqueda">✕</button>
+  <input type="text" id="nav-search-input" placeholder="Search" aria-label="Search projects" data-portfolio-placeholder-en="Search" data-portfolio-placeholder-es="Buscar" data-portfolio-aria-en="Search projects" data-portfolio-aria-es="Buscar proyectos">
   <ul id="search-results-container"></ul>
   
   <script src="https://unpkg.com/simple-jekyll-search@latest/dest/simple-jekyll-search.min.js"></script>
@@ -11,7 +11,8 @@
     SimpleJekyllSearch({
       searchInput: document.getElementById('nav-search-input'),
       resultsContainer: document.getElementById('search-results-container'),
-      json: '{{ site.baseurl }}/assets/data/searchcorpus.json' 
+      json: '{{ site.baseurl }}/assets/data/searchcorpus.json',
+      noResultsText: '<li><span class="search-no-results-en">No results found</span><span class="search-no-results-es">No se encontraron resultados</span></li>'
     });
   </script>
 </div>

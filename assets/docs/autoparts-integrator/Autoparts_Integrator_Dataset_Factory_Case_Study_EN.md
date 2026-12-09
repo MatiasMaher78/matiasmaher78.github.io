@@ -1,9 +1,10 @@
-# Autoparts Integrator and Dataset Factory
-## Case study — automotive operations, data engineering and computer vision
+# Autoparts Integrator & Dataset Factory
+## Case study — automotive operations, data engineering and Computer Vision
 
-**Project author and creator:** Matías Maher  
-**Phase closed on:** December 3, 2026  
-**Technical basis:** the comprehensive audit dated November 28, 2026, and decisions documented throughout the project.  
+**Project author and creator:** Matias Maher
+
+**Phase closed on:** December 3, 2026
+
 **Status:** development and evaluation phase closed for documentation and professional communication. I do not plan to put this version into production.
 
 ---
@@ -14,7 +15,7 @@ I conceived and built Autoparts Integrator and its Dataset Factory subsystem. I 
 
 Autoparts Integrator grew out of a specific problem in vehicle dismantling: linking photographs of dismantled parts to the correct items in an inventory. The inputs combine images, an Excel catalog and operational knowledge that is not always recorded consistently. A single part may have multiple views, partially readable reference numbers, alternative names and commercial variants that are difficult to distinguish visually.
 
-I addressed this problem through an ingestion workflow, quality checks, visual detection, catalog mappings, human review and output file generation. I developed Dataset Factory as the subsystem responsible for preparing, cleaning, organizing and evaluating the computer vision data and models used by Autoparts Integrator.
+I addressed this problem through an ingestion workflow, quality checks, visual detection, catalog mappings, human review and output file generation. I developed Dataset Factory as the subsystem responsible for preparing, cleaning, organizing and evaluating the Computer Vision data and models used by Autoparts Integrator.
 
 The experience showed that the challenge involves several distinct decisions: recognizing a visual family, matching it to an inventory row, verifying the part's identity and delivering a usable photograph in the correct place. Each requires its own evidence and controls.
 
@@ -54,7 +55,7 @@ Commercial viability at scale remained unproven. The experience did identify tec
 
 **Autoparts Integrator** organizes the assisted cataloging workflow. It receives inputs, applies rules, calls the visual component, preserves decisions and prepares outputs.
 
-**Dataset Factory** is its data and computer vision subsystem. It manages provenance, annotations, visual taxonomy, cleaning, data partitions and model evaluation.
+**Dataset Factory** is its data and Computer Vision subsystem. It manages provenance, annotations, visual taxonomy, cleaning, data partitions and model evaluation.
 
 The **operator** provides business context, confirms or corrects associations and resolves situations that cannot be decided with the available evidence. Those decisions can contribute material for evaluation or future datasets, provided annotation and provenance requirements are checked.
 
@@ -102,31 +103,32 @@ flowchart TD
     H -.-> J["Correct links and effective delivery: unverified"]
 ```
 
-*This summarizes the design and local trial. It does not represent a verified complete execution of all services. The trial's AUTO proposals were audited afterward, with a recommendation to hold them for review.*
+*This summarizes the design and local trial. It does not represent a verified complete execution of all services. I reviewed the trial's AUTO proposals afterward and decided to hold them for review.*
 
 ### 3.2 Stack: tools, tasks and purpose
 
-I organized the stack around the data flow. Each tool had a concrete role: reading inputs, validating images, recording decisions, running a model or preparing an output. The table distinguishes inspected implementations from verified executions; it does not imply that every tool was active together in the final trial.
+I organized the stack around the data flow. Each tool had a concrete role: reading inputs, validating images, recording decisions, running a model or preparing an output. I distinguish the components I built from those exercised together in the final local trial.
 
 | Task | Tools or formats | What they were used for | Documented scope |
 |---|---|---|---|
 | Coordinate processing | Python | Implement validations, transformations, rules and evaluation scripts. | Project code and local trial artifacts. |
-| Expose user operations | FastAPI | Provide endpoints for jobs, photographs, candidates, review and export. | Inspected implementation; no certification of a currently active service. |
-| Model and persist relationships | SQL and SQLite | Link vehicles, images, inventory rows, detections and decisions; preserve snapshots and transactions. | Inspected schemas and code. |
-| Evolve the schema | Alembic | Version changes to tables and persistence structures through migrations. | Migrations present; no certification of the current state of a remote database. |
+| Expose user operations | FastAPI | Provide endpoints for jobs, photographs, candidates, review and export. | I implemented the API for the product. |
+| Model and persist relationships | SQL and SQLite | Link vehicles, images, inventory rows, detections and decisions; preserve snapshots and transactions. | I defined the schemas and persistence code. |
+| Evolve the schema | Alembic | Version changes to tables and persistence structures through migrations. | I versioned the schema migrations. |
 | Read and deliver inventory | OpenPyXL and XLSX | Read cells and headers, validate structure, and generate or enrich output workbooks. | Twelve Excel workbooks generated in the local trial; links pending. |
 | Decode and prepare photographs | Pillow and NumPy | Read images, work with arrays and prepare detector inputs. | Preparation documented in local inference. |
 | Check visual quality | OpenCV | Calculate signals such as blur and brightness to determine which images require review. | Implemented controls and reasons preserved in the trial. |
+| Annotate images | CVAT | I annotated images to prepare the Computer Vision dataset. | I used CVAT for annotation; I do not assign new performance metrics to the tool. |
 | Detect parts | YOLO | Train and evaluate models that propose visual families and object boxes. | Historical training artifacts and persisted V4/V6 predictions. |
 | Separate training from inference | ONNX and ONNX Runtime | Preserve the exported model and run its predictions locally on CPU. | Identified weights and verified local executions. |
-| Review proposals | React, TypeScript and Vite | Build the review interface: display photographs and candidates and send decisions to the backend. | Code present; no claim of production adoption. |
+| Review proposals | React, TypeScript and Vite | Build the review interface: display photographs and candidates and send decisions to the backend. | I built the review interface. |
 | Explore a manual workflow | Streamlit | Implement a historical interface for photograph matching and export. | Earlier workflow with differences from the later writer. |
 | Integrate input folders | Google Drive and its API | Query folders, retrieve files and provide storage and publishing capabilities. | Components present; the final V6 trial used local inputs. |
 | Explore reference reading | Windows.Media.Ocr | Read visible text on labels and record candidate reference numbers. | Separate trial; no general validation of exact assignment through OCR. |
 | Verify content identity | SHA-256 and manifests | Check the bytes of images, models and inputs while preserving context and source paths. | Verification in artifacts; documented runtime gaps remain. |
 | Review visual similarity | Perceptual hashing | Flag visually similar images for quality controls or review. | Similarity does not prove part identity or independently authorize exclusion. |
 | Preserve and analyze results | CSV, JSONL and NumPy arrays | Store detections, scores, boxes and decisions for auditing without repeating inference. | Persisted outputs used in comparisons. |
-| Preserve logic and decisions | Git, GitHub and Markdown | Version code and organize documentation, closeouts and the project explanation. | Audited local history; I preserved the project and its documentation on GitHub. |
+| Preserve logic and decisions | Git, GitHub and Markdown | Version code and organize documentation, closeouts and the project explanation. | I versioned the source and documentation in a private GitHub repository. |
 
 **How the tools worked together on a task.** To evaluate a photograph, Python coordinated preparation with image and array libraries; ONNX Runtime ran the model; rules matched the output against the inventory; result files preserved the decision for inspection. OpenPyXL generated the Excel output. The existence of that output did not automatically establish exact identity or published links.
 
@@ -136,7 +138,7 @@ I organized the stack around the data flow. Each tool had a concrete role: readi
 
 I prioritized an Excel output and decided to avoid direct writes to ERP or CRM systems. This allowed work on copies, inspection of results and a separation between proposals and their application to the business system.
 
-The audit found gaps between some assignment and export paths, as well as differences between writers for `Fotos` and `UrlFotos`. It also identified an insertion path where the processor left the image SHA null, although the trials preserved hashes in manifests. Therefore, traceability demonstrated in a trial cannot automatically be attributed to every product workflow.
+I identified gaps between some assignment and export paths, as well as differences between writers for `Fotos` and `UrlFotos`. I also identified an insertion path where the processor left the image SHA null, although the trials preserved hashes in manifests. Therefore, traceability demonstrated in a trial cannot automatically be attributed to every product workflow.
 
 These gaps are documented as the final state of this phase. Fixing them is outside the scope of this closeout.
 
@@ -158,7 +160,7 @@ I included reviews of sources, duplicates, redundant transformations, label form
 
 Automatic similarity signals were used to support review. A similar-looking image was not treated as proof of an identical physical part. Different views of a part can provide useful information; rotations of the same frame do not necessarily add source diversity.
 
-Some labels initially considered invalid were also found to use segmentation formats that had been interpreted with a bounding-box parser. This highlighted the importance of checking the data contract before attributing a problem to poor human annotation.
+I found that some labels I initially considered invalid used segmentation formats that had been interpreted with a bounding-box parser. This highlighted the importance of checking the data contract before attributing a problem to poor human annotation.
 
 ### 4.3 Data partitions and evaluation
 
@@ -214,7 +216,7 @@ I made the following decisions while building and evaluating the project. They f
 
 **Chosen approach.** I decided to build catalog candidates and preserve the row involved in reconciliation. Ambiguity between multiple rows requires an additional resolution step.
 
-**Evidence.** The audit found components for building candidates, preserving snapshots and reconciling detections with rows. It also found a case in which an instrument cluster photograph was interpreted as a climate-control panel and matched an existing control-panel row.
+**Evidence.** I built candidate generation, snapshots and detection-to-row reconciliation. During evaluation, I identified a case in which an instrument cluster photograph was interpreted as a climate-control panel and matched an existing control-panel row.
 
 **Consequence.** Restricting the candidate universe to the catalog prevents some out-of-context proposals, but does not independently correct a wrong visual classification. The case separated logical compatibility from real identity.
 
@@ -262,7 +264,7 @@ I made the following decisions while building and evaluating the project. They f
 
 **Chosen approach.** I decided to record candidates and human decisions, retain uncertain cases and distinguish exact duplicates, redundant transformations and different views.
 
-**Evidence.** The data architecture record dated August 31 defined those criteria. A later instrument-cluster audit reviewed exclusions of rotations of the same frame; it did not establish loss of different physical parts in the inspected pairs.
+**Evidence.** The data architecture record dated August 31 defined those criteria. I reviewed the excluded instrument-cluster rotations and found no evidence of losing different physical parts in the pairs I examined.
 
 **Consequence.** Cleaning gained traceability. Fewer files after cleaning do not independently demonstrate lost diversity or guarantee a better model.
 
@@ -286,7 +288,7 @@ I made the following decisions while building and evaluating the project. They f
 
 **Chosen approach.** I decided to check the photograph-to-output link, class, confidence, box and retained rows while preserving the original protocol.
 
-**Evidence.** The focused audit reproduced all 15 reported V6 detections from the 30-photo batch. For the 16 instrument-cluster and steering-wheel photographs examined, the best stored scores for expected classes were far below 0.25.
+**Evidence.** In my focused review, I reproduced all 15 reported V6 detections from the 30-photo batch. For the 16 instrument-cluster and steering-wheel photographs examined, the best stored scores for expected classes were far below 0.25.
 
 **Consequence.** A moderate threshold reduction did not adequately explain how those families could be recovered. Inspection reduced uncertainty without assigning an internal cause that the outputs could not establish.
 
@@ -298,7 +300,7 @@ I made the following decisions while building and evaluating the project. They f
 
 **Chosen approach.** I decided to audit proposals and retain review or abstention when the association could not be established.
 
-**Evidence.** The audit of 23 AUTO proposals found 6 incorrect and 17 with insufficient evidence. Cross-family confusions included fenders proposed as hoods.
+**Evidence.** I reviewed 23 AUTO proposals and found 6 incorrect and 17 with insufficient evidence. Cross-family confusions included fenders proposed as hoods.
 
 **Consequence.** The recommendation was to hold all 23 proposals. The score was not treated as a guarantee of commercial identity. Uncertainty became a workflow state that needed to be recorded.
 
@@ -310,7 +312,7 @@ I made the following decisions while building and evaluating the project. They f
 
 **Chosen approach.** I decided to distinguish business resolution from the ground truth required to train and evaluate a detector.
 
-**Evidence.** The audit found a path where a positive annotation without a box could become an empty label during export. This was a code finding; new damage to a particular training run was not established.
+**Evidence.** I identified a path where a positive annotation without a box could become an empty label during export. This was a code finding; new damage to a particular training run was not established.
 
 **Consequence.** An operational correction remained candidate evidence for curation. The system was not described as automatically learning from each operator intervention.
 
@@ -322,7 +324,7 @@ I made the following decisions while building and evaluating the project. They f
 
 **Chosen approach.** I decided to close this phase, preserve my work on GitHub and turn the experience into a technical and business case study.
 
-**Evidence.** The audit established capabilities, results and gaps. I explicitly decided not to take this version into production and to prioritize documentation and professional content.
+**Evidence.** I established the capabilities, results and gaps of the version I built. I explicitly decided not to take this version into production and to preserve the work and its lessons.
 
 **Consequence.** Limitations stopped being an obligatory immediate task list. They remain documented as context for possible continuation, without a commitment to execute it.
 
@@ -420,7 +422,7 @@ I learned to keep hypotheses open and separate three questions: whether files an
 
 I conceived and built this project from my knowledge of the automotive sector. I defined the architecture, developed the workflow and made the technical and business decisions: which data to retain, how to relate images to inventory, what to validate and when to keep a case under review.
 
-My work integrated backend services, APIs, SQL persistence, interfaces and computer vision with data preparation and evaluation. I reviewed parts, normalized labels, selected cases and analyzed results to adjust the scope. I used the tools in the stack to implement those decisions and document their consequences.
+My work integrated backend services, APIs, SQL persistence, interfaces and Computer Vision with data preparation and evaluation. I reviewed parts, normalized labels, selected cases and analyzed results to adjust the scope. I used the tools in the stack to implement those decisions and document their consequences.
 
 | Competency | Concrete example |
 |---|---|
@@ -433,31 +435,14 @@ My work integrated backend services, APIs, SQL persistence, interfaces and compu
 | Process design | Abstention, human review and separation between proposal and delivery. |
 | Technical management | Decision records, reusable evidence and scope closeout. |
 
-### Topics for future content
-
-This document supports independent content pieces without repeating the assessment:
-
-- **Business-oriented architecture:** why the detector occupies only one part of the photograph-to-inventory workflow.
-- **Data engineering for images:** repeated filenames, hashes, context and provenance.
-- **Dataset curation:** the difference between another view and another version of the same frame.
-- **Honest evaluation:** why an internal TEST set can be invalid for a comparison between versions.
-- **Business rules:** what a closed catalog protects against and what still depends on detection.
-- **Human review:** how to turn uncertainty into a traceable workflow state.
-- **Decision-making:** why closing a phase with explicit limits is part of engineering work.
-
-For a website, the case can be summarized through the problem, architecture, decisions, results and lessons. On LinkedIn, each post can focus on one decision and its evidence. This document does not draft those posts.
-
-Numbers must retain the scope stated here. In particular, “23 AUTO” means generated proposals, “17/66 and 18/66” means retrospective family coverage, and “12 Excel workbooks” means files produced by the trial. I do not claim measured savings, 97–99% precision, general V6 superiority or a complete production operation.
-
-This presentation uses aggregate results and family-level examples. It includes no private photographs, credentials, infrastructure paths or names of user organizations. Stack names identify technical tools without implying a commercial relationship, sponsorship or development involvement by their providers.
 
 ---
 
 ## 9. Phase closeout
 
-I am closing this phase of development, cleaning and evaluation of an assisted cataloging system with a documented data and computer vision subsystem. The closeout preserves the reasoning and makes it available for study, a portfolio and professional communication.
+I closed this phase on December 3, 2026: of development, cleaning and evaluation of an assisted cataloging system with a documented data and Computer Vision subsystem. The closeout preserves the reasoning and makes it available for study, a portfolio and professional communication.
 
-I decided not to put this version into production. I preserved the project and its documentation on GitHub and stopped maintaining them on my laptop. For this closeout I reused the existing assessment, without repeating a remote-repository versus local-file comparison or checking every historical artifact again.
+I decided not to put this version into production. I keep the source code and its documentation in a private GitHub repository.
 
 The work produced contracts, rules, materialized and evaluated data, identified models, local trials and evidence-backed decisions. Limitations remain in the independence of some evaluation data, recognition of certain families, cases without verified exact identity and continuity gaps toward complete delivery.
 
@@ -467,7 +452,7 @@ My central lesson is that automating an operational process requires defining wh
 
 ---
 
-## Appendix A. Scope of this synthesis
+## Appendix A. Evaluation scope
 
 This case brings together results and decisions documented during project development and evaluation. Its technical evidence cutoff is November 28, 2026. Writing the closeout involved no new inference, training or service tests.
 

@@ -1,0 +1,9 @@
+{% assign project_stack = site.data.project-stacks[include.project.stack-key] %}
+{% if project_stack %}
+<div class="project-stack-group">
+  <p class="stack-label"><span lang="en" data-portfolio-copy-lang="en">{% if project_stack.enterprise %}Enterprise system{% else %}Product stack{% endif %}</span><span lang="es" data-portfolio-copy-lang="es">{% if project_stack.enterprise %}Sistema empresarial{% else %}Stack del producto{% endif %}</span></p>
+  <div class="post-stack" role="list" aria-label="Stack">
+    {% for tech in project_stack.card %}<span class="stack-pill" role="listitem">{{ tech }}</span>{% endfor %}
+  </div>
+</div>
+{% endif %}

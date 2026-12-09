@@ -8,7 +8,7 @@ author: Matias Maher
 
 # Top navigation
 navbar-links:
-  Projects: "/"
+  Contact: "/#contact"
 
 # Select which social network share links to show in posts
 share-links-active:
@@ -58,7 +58,7 @@ remove-ads: true
 navbar-var-length: false
 
 # The keywords to associate with your website, for SEO purposes
-keywords: "Data Engineer, Data Engineering, Python, SQL, ETL, ELT, Data Pipelines, Batch Processing, Data Quality, Data Modeling, Orchestration, Lineage, Analytics Engineering, Power BI, PostgreSQL, Automotive Data, Computer Vision, YOLO, OCR, FastAPI, React, Supabase, Web Scraping, OEM Validation, Automotive Pricing, Vehicle Homologation, Human-in-the-Loop, Workflow Automation"
+keywords: "Data Engineer, Data Engineering, Python, SQL, ETL, Data Integration, Data Pipelines, Batch Processing, Data Quality, Data Modeling, Power BI, PostgreSQL, Automotive Data, Computer Vision, Dataset Engineering, YOLO, FastAPI, React, Supabase, OEM Validation, Automotive Pricing, Vehicle Homologation, Human-in-the-Loop, Workflow Automation"
 
 # Repository and theme files that should not be published as site content
 exclude:
@@ -66,6 +66,7 @@ exclude:
   - debug.log
   - CHANGELOG.md
   - README.md
+  - README.es.md
   - LICENSE
   - screenshot.png
   - staticman.yml

@@ -1,9 +1,11 @@
 ---
 layout: page
-title: 'Tag Index'
+title: 'Project technologies'
+title-es: 'Tecnologías de los proyectos'
 ---
 
-{% assign date_format = site.date_format | default: "%B %-d, %Y" %}
+<span id="content-en"></span><span id="content-es"></span>
+{% include portfolio-language.html %}
 
 {%- capture site_tags -%}
     {%- for tag in site.tags -%}
@@ -27,7 +29,7 @@ title: 'Tag Index'
             <div class="tag-entry">
                 <a href="{{ post.url | relative_url }}">{{- post.title | strip_html -}}</a>
                 <div class="entry-date">
-                    <time datetime="{{- post.date | date_to_xmlschema -}}">{{- post.date | date: date_format -}}</time>
+                    <time datetime="{{- post.date | date_to_xmlschema -}}">{% include portfolio-date.html date=post.date %}</time>
                 </div>
             </div>
         {%- endfor -%}

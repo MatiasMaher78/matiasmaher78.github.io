@@ -3,7 +3,7 @@
   function init() {
     const controls = document.querySelectorAll('[data-language]');
     const sections = document.querySelectorAll('[data-portfolio-lang], [data-portfolio-copy-lang]');
-    if (!controls.length || !sections.length) return;
+    if (!sections.length) return;
     function select(language, persist) {
       sections.forEach(section => {
         section.hidden = (section.dataset.portfolioLang || section.dataset.portfolioCopyLang) !== language;
@@ -12,6 +12,12 @@
         control.setAttribute('aria-current', String(control.dataset.language === language));
       });
       document.documentElement.lang = language;
+      document.querySelectorAll('[data-portfolio-title-en], [data-portfolio-aria-en], [data-portfolio-placeholder-en]').forEach(element => {
+        ['title', 'aria', 'placeholder'].forEach(attribute => {
+          const value = element.getAttribute('data-portfolio-' + attribute + '-' + language);
+          if (value) element.setAttribute(attribute === 'aria' ? 'aria-label' : attribute, value);
+        });
+      });
       if (persist) {
         try { localStorage.setItem('portfolio-language', language); } catch (_) { /* Optional. */ }
       }

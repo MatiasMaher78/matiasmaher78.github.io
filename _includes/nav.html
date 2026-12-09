@@ -3,10 +3,10 @@
   {%- if site.title-img -%}
     <a class="navbar-brand navbar-brand-logo" href="{{ '/' | absolute_url }}"><img alt="{{ site.title }} Logo" src="{{ site.title-img | relative_url}}"/></a>
   {%- elsif site.title -%}
-    <a class="navbar-brand" href="{{ '/' | absolute_url }}">{{ site.title }}</a>
+    <a class="navbar-brand" href="{{ '/' | relative_url }}">{{ site.title }}</a>
   {%- endif -%}
 
-  <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#main-navbar" aria-controls="main-navbar" aria-expanded="false" aria-label="Toggle navigation">
+  <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#main-navbar" aria-controls="main-navbar" aria-expanded="false" aria-label="Toggle navigation" data-portfolio-aria-en="Toggle navigation" data-portfolio-aria-es="Abrir o cerrar navegación">
     <span class="navbar-toggler-icon"></span>
   </button>
 
@@ -26,15 +26,15 @@
           </li>
         {% else %}
           <li class="nav-item">
-            <a class="nav-link" href="{{ link[1] | relative_url }}">{{ link[0] }}</a>
+            <a class="nav-link" href="{{ link[1] | relative_url }}">{% if link[0] == "Contact" %}<span lang="en" data-portfolio-copy-lang="en">Contact</span><span lang="es" data-portfolio-copy-lang="es">Contacto</span>{% else %}{{ link[0] }}{% endif %}</a>
           </li>
         {%- endif -%}
       {%- endfor -%}
       {% if site.post_search %}
         <li class="nav-item">
-          <a class="nav-link" id="nav-search-link" href="#" title="Search">
+          <a class="nav-link" id="nav-search-link" href="#" title="Search" data-portfolio-title-en="Search" data-portfolio-title-es="Buscar">
             <span id="nav-search-icon" class="fa fa-search"></span>
-            <span id="nav-search-text">Search</span>
+            <span id="nav-search-text"><span lang="en" data-portfolio-copy-lang="en">Search</span><span lang="es" data-portfolio-copy-lang="es">Buscar</span></span>
           </a>
         </li>
       {%- endif -%}

@@ -4,19 +4,14 @@
   </a>
 
   <p class="post-meta">
-    {% assign date_format = site.date_format | default: "%B %-d, %Y" %}
-    {{ post.date | date: date_format }}
+    {% include portfolio-date.html date=post.date %}
   </p>
 
   {% if post.tags and post.tags.size > 0 %}
     {% if post.header-summary %}
       <p class="post-meta"><span lang="en" data-portfolio-copy-lang="en">{{ post.header-summary | strip_html }}</span><span lang="es" data-portfolio-copy-lang="es">{{ post.header-summary-es | strip_html }}</span></p>
     {% endif %}
-    <div class="post-stack" role="list" aria-label="Stack">
-      {% for tech in post.tags %}
-        <span class="stack-pill" role="listitem">{{ tech }}</span>
-      {% endfor %}
-    </div>
+    {% include project-stack.html project=post %}
   {% endif %}
 
   <div class="post-entry">
@@ -29,7 +24,7 @@
       {{ post.excerpt | strip_html | truncatewords: site.excerpt_length }}
     {% endif %}
     {% if post.content != post.excerpt %}
-      <a href="{{ post.url | relative_url }}" class="post-read-more">{% if post.subtitle-es %}<span lang="en" data-portfolio-copy-lang="en">[Read&nbsp;More]</span><span lang="es" data-portfolio-copy-lang="es">[Leer&nbsp;mÃ¡s]</span>{% else %}[Read&nbsp;More]{% endif %}</a>
+      <a href="{{ post.url | relative_url }}" class="post-read-more">{% if post.subtitle-es %}<span lang="en" data-portfolio-copy-lang="en">[Read&nbsp;more]</span><span lang="es" data-portfolio-copy-lang="es">[Leer&nbsp;más]</span>{% else %}[Read&nbsp;more]{% endif %}</a>
     {% endif %}
   </div>
 </article>

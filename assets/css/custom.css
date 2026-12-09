@@ -369,7 +369,7 @@ html, body {
 }
 
 /* =========================
-   About Me / Contact (Home)
+   Professional introduction and contact
 ========================= */
 
 .portfolio-about {
@@ -384,6 +384,22 @@ html, body {
 
 .portfolio-contact {
   margin: 2.5rem 0;
+}
+
+.stack-label { font-size: .82rem; font-weight: 600; margin: .8rem 0 .35rem; }
+.architecture img { max-width: 100%; height: auto; }
+.architecture figcaption { font-size: .85rem; text-align: center; margin-top: .5rem; }
+.case-contact { display: flex; flex-wrap: wrap; gap: .5rem; }
+html[lang="es"] .search-no-results-en, html[lang="en"] .search-no-results-es { display: none; }
+#nav-search-exit { background: transparent; border: 0; z-index: 1; width: 2rem; height: 2rem; padding: 0; }
+#beautifuljekyll-search-overlay #search-results-container,
+#beautifuljekyll-search-overlay #search-results-container li { color: #f8fafc; }
+#beautifuljekyll-search-overlay #search-results-container a { color: #baf3e7; }
+
+@media (max-width: 640px) {
+  .blog-post table { display: block; max-width: 100%; overflow-x: auto; }
+  .blog-post table th, .blog-post table td { min-width: 16rem; overflow-wrap: normal; word-break: normal; }
+  .blog-post table th:first-child, .blog-post table td:first-child { min-width: 9rem; }
 }
 
 .portfolio-contact-grid {

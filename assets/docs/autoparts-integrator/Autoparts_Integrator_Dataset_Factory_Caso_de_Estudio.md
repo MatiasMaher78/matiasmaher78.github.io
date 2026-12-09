@@ -1,9 +1,10 @@
-# Autoparts Integrator y Dataset Factory
+# Autoparts Integrator & Dataset Factory
 ## Caso de estudio — negocio automotriz, ingeniería de datos y visión por computadora
 
-**Autor y creador del proyecto:** Matías Maher  
-**Fecha de cierre de esta etapa:** 3 de diciembre de 2026  
-**Base técnica:** auditoría integral del 28 de noviembre de 2026 y decisiones documentadas durante el proyecto.  
+**Autor y creador del proyecto:** Matias Maher
+
+**Fecha de cierre de esta etapa:** 3 de diciembre de 2026
+
 **Estado:** etapa de desarrollo y evaluación cerrada para documentación y difusión profesional. Sin plan de llevar esta versión a producción.
 
 ---
@@ -12,7 +13,7 @@
 
 Concebí y construí Autoparts Integrator y su subsistema Dataset Factory. Definí el problema, diseñé el proceso y tomé las decisiones técnicas y de negocio que presento en este caso de estudio.
 
-Autoparts Integrator surgió de un problema concreto de la actividad de un desarmadero: relacionar fotografías de repuestos desmontados con las piezas correctas de un inventario. El material de entrada combina imágenes, un Excel de catálogo y conocimiento operativo que no siempre está escrito de manera uniforme. Una misma pieza puede tener varias vistas, referencias parcialmente legibles, denominaciones alternativas y variantes comerciales difíciles de distinguir a simple vista.
+Autoparts Integrator surgió de un problema concreto de la actividad de un centro de reciclaje de repuestos: relacionar fotografías de repuestos desmontados con las piezas correctas de un inventario. El material de entrada combina imágenes, un Excel de catálogo y conocimiento operativo que no siempre está escrito de manera uniforme. Una misma pieza puede tener varias vistas, referencias parcialmente legibles, denominaciones alternativas y variantes comerciales difíciles de distinguir a simple vista.
 
 Abordé ese problema mediante un flujo de ingesta, controles de calidad, detección visual, correspondencias con el catálogo, revisión humana y generación de archivos de salida. Desarrollé Dataset Factory como el subsistema encargado de preparar, sanear, organizar y evaluar los datos y modelos de Computer Vision de Autoparts Integrator.
 
@@ -44,7 +45,7 @@ Usé mi conocimiento automotriz para decidir qué significaban las etiquetas, qu
 
 ### 1.3 Alcance del beneficio esperado
 
-Buscaba reducir trabajo manual repetitivo y errores de asociación, conservando intervención humana cuando la evidencia resultara insuficiente. No se dispone de una línea base independiente de tiempos o costos anterior al proyecto. Por eso este documento no atribuye un porcentaje de ahorro, una reducción de personal ni un retorno económico medido.
+Buscaba reducir trabajo manual repetitivo y errores de asociación, conservando intervención humana cuando la evidencia resultara insuficiente. No se dispone de una línea base independiente de tiempos o costos anterior al proyecto. Por eso no atribuyo un porcentaje de ahorro, una reducción de personal ni un retorno económico medido.
 
 La viabilidad comercial a escala quedó sin demostrar. La experiencia sí permitió identificar requisitos técnicos, necesidades de datos y esfuerzo de mantenimiento que serían relevantes en una continuidad futura.
 
@@ -102,31 +103,32 @@ flowchart TD
     H -.-> J["Enlaces correctos y entrega efectiva: sin acreditar"]
 ```
 
-*Es una síntesis del diseño y del ensayo local. No representa una ejecución completa acreditada de todos los servicios. Las propuestas AUTO del ensayo se auditaron después y se recomendó retenerlas para revisión.*
+*Es una síntesis del diseño y del ensayo local. No representa una ejecución completa acreditada de todos los servicios. Revisé después las propuestas AUTO y decidí retenerlas para revisión.*
 
 ### 3.2 Stack: herramienta, tarea y propósito
 
-Organicé el stack alrededor del recorrido de los datos. Cada herramienta tuvo una función concreta: leer entradas, validar imágenes, registrar decisiones, ejecutar un modelo o preparar una salida. La tabla diferencia implementación encontrada y ejecución acreditada; no implica que todas las herramientas estuvieran activas juntas en el ensayo final.
+Organicé el stack alrededor del recorrido de los datos. Cada herramienta tuvo una función concreta: leer entradas, validar imágenes, registrar decisiones, ejecutar un modelo o preparar una salida. Distingo los componentes que construí de los que ejecuté juntos en el ensayo local final.
 
 | Tarea | Herramientas o formatos | Para qué se utilizaron | Alcance documentado |
 |---|---|---|---|
 | Coordinar el procesamiento | Python | Implementar validaciones, transformaciones, reglas y scripts de evaluación. | Código del proyecto y artefactos de ensayos locales. |
-| Exponer operaciones al usuario | FastAPI | Ofrecer endpoints para jobs, fotos, candidatos, revisión y exportación. | Implementación inspeccionada; sin certificar un servicio actualmente activo. |
-| Modelar y persistir relaciones | SQL y SQLite | Relacionar vehículos, imágenes, filas de inventario, detecciones y decisiones; conservar snapshots y transacciones. | Esquemas y código inspeccionados. |
-| Evolucionar el esquema | Alembic | Versionar cambios de tablas y estructura de persistencia mediante migraciones. | Migraciones presentes; sin certificar el estado actual de una base remota. |
+| Exponer operaciones al usuario | FastAPI | Ofrecer endpoints para jobs, fotos, candidatos, revisión y exportación. | Implementé la API del producto. |
+| Modelar y persistir relaciones | SQL y SQLite | Relacionar vehículos, imágenes, filas de inventario, detecciones y decisiones; conservar snapshots y transacciones. | Definí los esquemas y el código de persistencia. |
+| Evolucionar el esquema | Alembic | Versionar cambios de tablas y estructura de persistencia mediante migraciones. | Versioné las migraciones del esquema. |
 | Leer y entregar inventario | OpenPyXL y XLSX | Leer celdas y encabezados, validar estructura y generar o enriquecer libros de salida. | Doce Excel generados en el ensayo local; enlaces pendientes. |
 | Decodificar y preparar fotos | Pillow y NumPy | Leer imágenes, trabajar con matrices y preparar las entradas del detector. | Preparación documentada en la inferencia local. |
 | Controlar calidad visual | OpenCV | Calcular señales como borrosidad y brillo para decidir qué imágenes requieren revisión. | Controles implementados y motivos conservados en el ensayo. |
+| Anotar imágenes | CVAT | Anoté las imágenes para preparar el dataset de Computer Vision. | Utilicé CVAT en la anotación; no atribuyo nuevas métricas a esta herramienta. |
 | Detectar repuestos | YOLO | Entrenar y evaluar modelos que proponen familias visuales y cajas de objetos. | Artefactos históricos de entrenamiento y predicciones V4/V6 persistidas. |
 | Separar entrenamiento e inferencia | ONNX y ONNX Runtime | Conservar el modelo exportado y ejecutar sus predicciones localmente en CPU. | Pesos identificados y ejecuciones locales acreditadas. |
-| Revisar propuestas | React, TypeScript y Vite | Construir la interfaz de revisión: mostrar fotos y candidatos y enviar decisiones al backend. | Código encontrado; sin afirmar adopción productiva. |
+| Revisar propuestas | React, TypeScript y Vite | Construir la interfaz de revisión: mostrar fotos y candidatos y enviar decisiones al backend. | Construí la interfaz de revisión. |
 | Explorar un recorrido manual | Streamlit | Implementar una interfaz histórica de asociación de fotos y exportación. | Recorrido anterior con diferencias respecto del escritor posterior. |
 | Integrar carpetas de entrada | Google Drive y su API | Consultar carpetas, recuperar archivos y ofrecer capacidades de almacenamiento y publicación. | Componentes presentes; el ensayo final V6 utilizó entradas locales. |
 | Explorar lectura de referencias | Windows.Media.Ocr | Leer texto visible en etiquetas y registrar candidatos de referencia. | Ensayo separado; sin validación general de asignación exacta mediante OCR. |
 | Verificar identidad de contenido | SHA-256 y manifiestos | Comprobar bytes de imágenes, modelos e insumos, preservando contexto y rutas de origen. | Verificación en artefactos; el runtime conserva brechas documentadas. |
 | Revisar similitud visual | Hash perceptual | Señalar imágenes visualmente similares para controles de calidad o revisión. | La similitud no acredita identidad de pieza ni autoriza por sí sola una exclusión. |
 | Conservar y analizar resultados | CSV, JSONL y arrays NumPy | Guardar detecciones, scores, cajas y decisiones para auditarlos sin repetir inferencias. | Salidas persistidas utilizadas en las comparaciones. |
-| Conservar lógica y decisiones | Git, GitHub y Markdown | Versionar código y organizar documentación, cierres y explicación del proyecto. | Historial local auditado; conservé el proyecto y su documentación en GitHub. |
+| Conservar lógica y decisiones | Git, GitHub y Markdown | Versionar código y organizar documentación, cierres y explicación del proyecto. | Versioné el código y la documentación en un repositorio privado de GitHub. |
 
 **Cómo se combinaron en una tarea.** Para evaluar una foto, Python coordinó su preparación con bibliotecas de imágenes y matrices; ONNX Runtime ejecutó el modelo; las reglas relacionaron la salida con el inventario; los archivos de resultados conservaron la decisión para inspeccionarla. OpenPyXL generó la salida de Excel. La existencia de esa salida no acreditó automáticamente identidad exacta ni publicación de enlaces.
 
@@ -136,7 +138,7 @@ Organicé el stack alrededor del recorrido de los datos. Cada herramienta tuvo u
 
 Prioricé un Excel de salida y decidí evitar escrituras directas en ERP o CRM. Esto permitió trabajar sobre copias, inspeccionar los resultados y mantener una separación entre propuesta y aplicación al sistema de negocio.
 
-La auditoría encontró brechas entre algunas rutas de asignación y exportación, además de diferencias entre escritores de `Fotos` y `UrlFotos`. También identificó que el processor dejaba nulo el SHA de imagen en una ruta de inserción, aunque los ensayos sí conservaban hashes en manifiestos. Por lo tanto, la trazabilidad demostrada en un ensayo no debe atribuirse automáticamente a todas las rutas del producto.
+Identifiqué brechas entre algunas rutas de asignación y exportación, además de diferencias entre escritores de `Fotos` y `UrlFotos`. También identifiqué que el procesador dejaba nulo el SHA de imagen en una ruta de inserción, aunque los ensayos sí conservaban hashes en manifiestos. Por lo tanto, la trazabilidad demostrada en un ensayo no debe atribuirse automáticamente a todas las rutas del producto.
 
 Estas brechas quedan documentadas como estado final de la etapa. Su corrección no forma parte del presente cierre.
 
@@ -164,7 +166,7 @@ También se descubrió que parte de las etiquetas consideradas inválidas en dia
 
 TRAIN se utiliza para ajustar el modelo. VAL permite orientar decisiones de desarrollo y selección. TEST se reserva para evaluar bajo un protocolo definido. Esa separación pierde valor si imágenes relacionadas se distribuyen entre los conjuntos de una forma que facilita reconocer ejemplos ya vistos.
 
-Controlé coincidencias por contenido y relaciones documentadas entre observaciones. El split por grupos buscó mantener juntas las imágenes relacionadas conocidas. La falta de procedencia vehicular fiable en parte del material histórico impidió certificar una separación absoluta por vehículo o pieza física.
+Controlé coincidencias por contenido y relaciones documentadas entre observaciones. El split por grupos buscó mantener juntas las imágenes relacionadas conocidas. La falta de procedencia vehicular confiable en parte del material histórico impidió certificar una separación absoluta por vehículo o pieza física.
 
 Además, se evaluó una pregunta distinta: si el TEST interno de V6 era independiente del entrenamiento histórico de V4. La respuesta fue negativa. Un conjunto puede ser válido dentro de una versión y resultar inadecuado para una comparación entre versiones con historias de entrenamiento diferentes.
 
@@ -176,7 +178,7 @@ flowchart TD
     B --> C["Curado y revisión de anotaciones"]
     C --> D["Grupos y particiones TRAIN / VAL / TEST"]
     D --> E["Entrenamiento y selección del candidato"]
-    E --> F["Export ONNX y evaluación"]
+    E --> F["Export ONNX Runtime y evaluación"]
     F --> G{"Decisión documentada"}
     G -->|"Conservar candidato y límites"| H["Modelo, mapping y reportes versionados"]
     G -->|"Problemas de datos detectados"| C
@@ -214,7 +216,7 @@ Tomé las siguientes decisiones durante la construcción y evaluación del proye
 
 **Criterio elegido.** Decidí construir candidatos del catálogo y conservar la fila involucrada en la conciliación. La ambigüedad entre varias filas requiere una resolución adicional.
 
-**Evidencia.** La auditoría encontró componentes para construir candidatos, conservar snapshots y reconciliar detecciones con filas. También encontró un caso donde una foto de cuadro completo fue interpretada como mando de climatización y coincidió con una fila de mandos existente.
+**Evidencia.** Construí la generación de candidatos, los snapshots y la conciliación de detecciones con filas. Durante la evaluación identifiqué un caso donde una foto de cuadro completo fue interpretada como mando de climatización y coincidió con una fila de mandos existente.
 
 **Consecuencia.** Limitar el universo al catálogo evita ciertas propuestas fuera de contexto, pero no corrige por sí mismo una clasificación visual equivocada. El caso separó compatibilidad lógica e identidad real.
 
@@ -234,7 +236,7 @@ Tomé las siguientes decisiones durante la construcción y evaluación del proye
 
 **Problema.** Al revisar las fotos, anoté piezas según los nombres que recordaba. Las diferencias de escritura o denominación podían bloquear una comparación innecesariamente.
 
-**Opciones.** Pedir que rehaga todas las etiquetas, crear clases nuevas o traducir las anotaciones al vocabulario del programa.
+**Opciones.** Rehacer todas las etiquetas, crear clases nuevas o traducir las anotaciones al vocabulario del programa.
 
 **Criterio elegido.** Decidí conservar el texto original y documentar su correspondencia con el catálogo. Consultar únicamente ambigüedades de significado.
 
@@ -262,7 +264,7 @@ Tomé las siguientes decisiones durante la construcción y evaluación del proye
 
 **Criterio elegido.** Decidí registrar candidatos y decisiones humanas, conservar dudas y diferenciar duplicado exacto, transformación redundante y vista distinta.
 
-**Evidencia.** El registro de arquitectura de datos del 31 de agosto definió esos criterios. La auditoría posterior de cuadro completo revisó exclusiones de rotaciones del mismo fotograma; no acreditó pérdida de piezas físicas diferentes en los pares inspeccionados.
+**Evidencia.** El registro de arquitectura de datos del 31 de agosto definió esos criterios. Revisé las rotaciones excluidas de cuadro completo y no encontré evidencia de pérdida de piezas físicas diferentes en los pares examinados.
 
 **Consecuencia.** La limpieza ganó trazabilidad. Tener menos archivos después de sanear no demuestra por sí mismo una pérdida de diversidad ni garantiza una mejora del modelo.
 
@@ -286,7 +288,7 @@ Tomé las siguientes decisiones durante la construcción y evaluación del proye
 
 **Criterio elegido.** Decidí comprobar vínculo foto–salida, clase, confianza, caja y filas retenidas, conservando el protocolo original.
 
-**Evidencia.** En la auditoría focalizada se reprodujeron las 15 detecciones V6 publicadas del lote de 30 fotos. Para las 16 fotos examinadas de cuadro y volante, las mejores puntuaciones esperadas guardadas estaban muy por debajo de 0,25.
+**Evidencia.** En mi revisión focalizada reproduje las 15 detecciones V6 publicadas del lote de 30 fotos. Para las 16 fotos examinadas de cuadro y volante, las mejores puntuaciones esperadas guardadas estaban muy por debajo de 0,25.
 
 **Consecuencia.** Una reducción moderada del umbral no ofrecía una explicación suficiente para recuperar esas familias. La inspección redujo incertidumbre sin atribuir una causa interna que las salidas no permitían demostrar.
 
@@ -298,7 +300,7 @@ Tomé las siguientes decisiones durante la construcción y evaluación del proye
 
 **Criterio elegido.** Decidí auditar las propuestas y conservar revisión o abstención cuando no se pudiera acreditar la asociación.
 
-**Evidencia.** La auditoría de 23 AUTO encontró 6 incorrectas y 17 sin evidencia suficiente. Hubo confusiones entre familias, como aletas propuestas como capó.
+**Evidencia.** Revisé 23 propuestas AUTO y encontré 6 incorrectas y 17 sin evidencia suficiente. Hubo confusiones entre familias, como aletas propuestas como capó.
 
 **Consecuencia.** Se recomendó retener las 23 propuestas. El score dejó de interpretarse como una garantía de identidad comercial. La incertidumbre se convirtió en un estado del proceso que debía registrarse.
 
@@ -310,7 +312,7 @@ Tomé las siguientes decisiones durante la construcción y evaluación del proye
 
 **Criterio elegido.** Decidí diferenciar la resolución del negocio del ground truth necesario para entrenar y evaluar un detector.
 
-**Evidencia.** La auditoría encontró una ruta donde una anotación positiva sin caja podía convertirse en una etiqueta vacía al exportar. El hallazgo fue de código; no se acreditó un daño nuevo en un entrenamiento concreto.
+**Evidencia.** Identifiqué una ruta donde una anotación positiva sin caja podía convertirse en una etiqueta vacía al exportar. El hallazgo fue de código; no se acreditó un daño nuevo en un entrenamiento concreto.
 
 **Consecuencia.** Una corrección operativa quedó como evidencia candidata para curado. No se afirmó que el sistema aprendiera automáticamente de cada intervención del operario.
 
@@ -322,7 +324,7 @@ Tomé las siguientes decisiones durante la construcción y evaluación del proye
 
 **Criterio elegido.** Decidí cerrar esta etapa, conservar mi trabajo en GitHub y convertir la experiencia en un caso de estudio técnico y de negocio.
 
-**Evidencia.** La auditoría delimitó capacidades, resultados y brechas. Decidí expresamente no llevar esta versión a producción y priorizar documentación y contenido profesional.
+**Evidencia.** Delimité las capacidades, los resultados y las brechas de la versión que construí. Decidí expresamente no llevar esta versión a producción y conservar el trabajo y sus aprendizajes.
 
 **Consecuencia.** Las limitaciones dejaron de ser una lista obligatoria de tareas inmediatas. Quedan registradas como contexto de una eventual continuidad, sin compromiso de ejecución.
 
@@ -351,7 +353,7 @@ Se conservaron salidas de ambos modelos sobre 499 fotos de 7 vehículos. Dentro 
 | Vehículo B | 37 | 11/37 | 17/37 |
 | **Total** | **66** | **17/66 — 25,76 %** | **18/66 — 27,27 %** |
 
-El criterio fue al menos una detección de la familia primaria con score ≥0,25. Podía haber otras detecciones en la misma foto. Por eso los valores son cobertura retrospectiva de familia, no precision, recall ni mAP de objetos, ni aciertos de fila exacta.
+El criterio fue al menos una detección de la familia primaria con score ≥0,25. Podía haber otras detecciones en la misma foto. Por eso los valores son cobertura retrospectiva de familia, no precisión, recall ni mAP de objetos, ni aciertos de fila exacta.
 
 La diferencia agregada fue de una foto. Los resultados variaron por vehículo y familia. No sustentan superioridad general de V6 ni una selección definitiva basada en una ventaja universal.
 
@@ -374,7 +376,7 @@ El lote «2 - Pendientes» permitió ejercitar componentes de Integrator con V6 
 
 No hubo errores de ejecución registrados en esa corrida. Las 195 pendientes se distribuyeron entre ausencia de detección operativa, baja confianza, falta de coincidencia con el catálogo y filtros de borrosidad, similitud o brillo.
 
-La auditoría posterior de las 23 propuestas mantuvo este resultado:
+Al revisar las 23 propuestas obtuve este resultado:
 
 | Estado de la asignación exacta | Cantidad |
 |---|---:|
@@ -433,31 +435,14 @@ Mi trabajo integró backend, APIs, persistencia SQL, interfaces y Computer Visio
 | Diseño de procesos | Abstención, revisión humana y separación entre propuesta y entrega. |
 | Gestión técnica | Registro de decisiones, evidencia reutilizable y cierre de alcance. |
 
-### Líneas de contenido derivables
-
-Este documento permite desarrollar piezas independientes de contenido sin rehacer el relevamiento:
-
-- **Arquitectura orientada al negocio:** por qué el detector ocupa solo una parte del recorrido foto–inventario.
-- **Ingeniería de datos para imágenes:** nombres repetidos, hashes, contexto y procedencia.
-- **Curado de datasets:** diferencia entre otra vista y otra versión del mismo fotograma.
-- **Evaluación honesta:** por qué un TEST interno puede ser inválido como comparación entre versiones.
-- **Reglas de negocio:** lo que protege un catálogo cerrado y lo que sigue dependiendo de la detección.
-- **Revisión humana:** cómo convertir la incertidumbre en un estado trazable del proceso.
-- **Toma de decisiones:** por qué cerrar una etapa con límites explícitos es parte del trabajo de ingeniería.
-
-Para la web, el caso puede resumirse mediante problema, arquitectura, decisiones, resultados y aprendizajes. En LinkedIn, cada publicación puede centrarse en una decisión y su evidencia. No se redactan publicaciones en este documento.
-
-Las cifras deben conservar el alcance indicado. En particular, “23 AUTO” significa propuestas generadas, “17/66 y 18/66” significa cobertura retrospectiva de familia, y “12 Excel” significa archivos producidos por el ensayo. No se atribuyen ahorros medidos, precisión del 97–99 %, superioridad general de V6 ni operación productiva completa.
-
-Esta presentación utiliza resultados agregados y ejemplos de familias. No incluye fotografías privadas, credenciales, rutas de infraestructura ni nombres de organizaciones usuarias. Las denominaciones del stack identifican herramientas tecnológicas, sin implicar relación comercial, patrocinio o participación de sus proveedores en el desarrollo.
 
 ---
 
 ## 9. Cierre de la etapa
 
-Cierro esta etapa de desarrollo, saneamiento y evaluación de un sistema de catalogación asistida, con un subsistema de datos y Computer Vision documentado. El cierre permite conservar el razonamiento y utilizarlo como material de estudio, portfolio y comunicación profesional.
+Cerré esta etapa el 3 de diciembre de 2026: de desarrollo, saneamiento y evaluación de un sistema de catalogación asistida, con un subsistema de datos y Computer Vision documentado. El cierre permite conservar el razonamiento y utilizarlo como material de estudio, portfolio y comunicación profesional.
 
-Decidí no llevar esta versión a producción. Conservé el proyecto y su documentación en GitHub y dejé de mantenerlos en mi notebook. Para este cierre reutilicé el relevamiento existente, sin repetir la comparación entre el repositorio y los archivos locales ni verificar de nuevo cada artefacto histórico.
+Decidí no llevar esta versión a producción. Conservo el código fuente y su documentación en un repositorio privado de GitHub.
 
 Quedan como resultados del trabajo los contratos, las reglas, los datos materializados y evaluados, los modelos identificados, las pruebas locales y las decisiones respaldadas por evidencia. Quedan como limitaciones la independencia incompleta de parte de la evaluación, las dificultades de reconocimiento de ciertas familias, los casos sin identidad exacta acreditada y las brechas de continuidad hacia una entrega completa.
 
@@ -467,9 +452,9 @@ Mi aprendizaje central del proyecto es que la automatización de un proceso oper
 
 ---
 
-## Anexo A. Alcance de la síntesis
+## Anexo A. Alcance de la evaluación
 
-Este caso reúne resultados y decisiones documentados durante el desarrollo y la evaluación del proyecto. Su base técnica tiene fecha de corte del 28 de noviembre de 2026. La redacción de cierre no incluyó nuevas inferencias, entrenamientos ni pruebas del servicio.
+Este caso reúne resultados y decisiones documentados durante el desarrollo y la evaluación del proyecto. Su base técnica tiene fecha de corte del 28 de noviembre de 2026.
 
 Se distinguen componentes implementados, ejecuciones locales acreditadas y límites de validación. Los resultados conservan sus universos y denominadores. Esta versión de presentación omite enlaces a documentación interna, identificadores de vehículos y referencias a organizaciones usuarias.
 

@@ -1,0 +1,182 @@
+{
+  "pricing": {
+    "title": "Automotive OEM Pricing ETL",
+    "enterprise": true,
+    "stack": [
+      "Python",
+      "Pandas",
+      "curl_cffi",
+      "BeautifulSoup",
+      "HTTP Web Scraping",
+      "ETL",
+      "pytest",
+      "CLI",
+      "XLSX/CSV"
+    ],
+    "demo": [
+      "Python",
+      "Pandas",
+      "curl_cffi",
+      "BeautifulSoup",
+      "pytest"
+    ],
+    "card": [
+      "Python",
+      "Pandas",
+      "curl_cffi",
+      "BeautifulSoup",
+      "HTTP Web Scraping",
+      "ETL",
+      "pytest",
+      "CLI",
+      "XLSX/CSV"
+    ]
+  },
+  "validation": {
+    "title": "Automotive OEM Validation Automation",
+    "enterprise": true,
+    "stack": [
+      "Python",
+      "Pandas",
+      "Playwright",
+      "OpenPyXL",
+      "Excel Automation",
+      "Browser Automation",
+      "JSONL Logging",
+      "CLI",
+      "Batch Processing"
+    ],
+    "demo": [
+      "Python",
+      "Pandas",
+      "Playwright",
+      "OpenPyXL",
+      "Excel Automation",
+      "Browser Automation",
+      "JSONL Logging",
+      "CLI",
+      "Batch Processing"
+    ],
+    "card": [
+      "Python",
+      "Pandas",
+      "Playwright",
+      "OpenPyXL",
+      "Excel Automation",
+      "Browser Automation",
+      "JSONL Logging",
+      "CLI",
+      "Batch Processing"
+    ]
+  },
+  "sales": {
+    "title": "Historical Sales & Data Quality Dashboard",
+    "enterprise": true,
+    "stack": [
+      "Power BI",
+      "DAX",
+      "Power Query",
+      "Excel",
+      "Dimensional Modeling",
+      "Data Quality"
+    ],
+    "demo": [],
+    "card": [
+      "Power BI",
+      "DAX",
+      "Power Query",
+      "Excel",
+      "Dimensional Modeling",
+      "Data Quality"
+    ]
+  },
+  "vehicle": {
+    "title": "Vehicle Data Print — Automotive Homologation MVP",
+    "enterprise": false,
+    "stack": [
+      "React",
+      "TypeScript",
+      "Vite",
+      "FastAPI",
+      "Python",
+      "Supabase",
+      "PostgreSQL",
+      "BeautifulSoup",
+      "Requests",
+      "Pandas",
+      "docxtpl",
+      "Jinja2",
+      "JWT Authentication"
+    ],
+    "demo": [
+      "React",
+      "TypeScript",
+      "Vite",
+      "FastAPI",
+      "Python",
+      "Supabase",
+      "PostgreSQL",
+      "BeautifulSoup",
+      "Requests",
+      "Pandas",
+      "docxtpl",
+      "Jinja2"
+    ],
+    "card": [
+      "React",
+      "TypeScript",
+      "Vite",
+      "FastAPI",
+      "Python",
+      "Supabase",
+      "PostgreSQL",
+      "BeautifulSoup",
+      "Requests",
+      "Pandas",
+      "docxtpl",
+      "Jinja2",
+      "JWT Authentication"
+    ]
+  },
+  "autoparts": {
+    "title": "Autoparts Integrator & Dataset Factory",
+    "enterprise": false,
+    "stack": [
+      "Python",
+      "FastAPI",
+      "SQL",
+      "SQLite",
+      "Alembic",
+      "OpenPyXL",
+      "Pillow",
+      "NumPy",
+      "OpenCV",
+      "YOLO",
+      "ONNX",
+      "ONNX Runtime",
+      "CVAT",
+      "React",
+      "TypeScript",
+      "Vite",
+      "Streamlit",
+      "Google Drive API",
+      "Windows.Media.Ocr",
+      "SHA-256",
+      "Git",
+      "GitHub",
+      "Markdown",
+      "Human-in-the-Loop"
+    ],
+    "demo": [],
+    "card": [
+      "Python",
+      "FastAPI",
+      "SQLite",
+      "React",
+      "TypeScript",
+      "YOLO",
+      "ONNX Runtime",
+      "OpenCV"
+    ]
+  }
+}

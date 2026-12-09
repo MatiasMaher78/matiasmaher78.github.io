@@ -35,9 +35,9 @@
           
           {% if include.type == "post" %} 
             {% if page.author %}
-              By <strong>{{ page.author | strip_html }}</strong><br>
+              <span lang="en" data-portfolio-copy-lang="en">By</span><span lang="es" data-portfolio-copy-lang="es">Por</span> <strong>{{ page.author | strip_html }}</strong><br>
             {% endif%}
-            <span class="post-meta">{% if page.bilingual %}<span lang="en" data-portfolio-copy-lang="en">Posted on {{ page.date | date: date_format }}</span><span lang="es" data-portfolio-copy-lang="es">Publicado el {{ page.date | date: "%Y-%m-%d" }}</span>{% else %}Posted on {{ page.date | date: date_format }}{% endif %}</span>
+            <span class="post-meta">{% include portfolio-date.html date=page.date %}</span>
             {% if page.last-updated %}
               <span class="post-meta">
                 <span class="d-none d-md-inline middot">&middot;</span>

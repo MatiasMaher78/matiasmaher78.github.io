@@ -4,79 +4,35 @@ layout: page
 
 {{ content }}
 
-{% assign posts = site.posts %}
-
-<!-- ========================= -->
-<!-- COMPUTER VISION / AI SYSTEMS -->
-<!-- ========================= -->
 <section class="home-section">
-  <h2 class="home-section-title">🧠 <span data-portfolio-copy-lang="en" lang="en">Computer Vision / AI Systems</span><span data-portfolio-copy-lang="es" lang="es">Visión por computador / Sistemas de IA</span></h2>
-
+  <h2 class="home-section-title"><span data-portfolio-copy-lang="en" lang="en">Data Engineering & ETL</span><span data-portfolio-copy-lang="es" lang="es">Ingeniería de datos y ETL</span></h2>
   <ul class="posts-list list-unstyled" role="list">
-    {% for post in posts %}
-      {% if post.project_type == "cv" %}
-        <li class="post-preview post-preview-cv">
-          {% include home_post_card.html post=post %}
-        </li>
-      {% endif %}
-    {% endfor %}
+    {% for post in site.posts %}{% if post.project_type == "automation" %}
+      <li class="post-preview">{% include home_post_card.html post=post %}</li>
+    {% endif %}{% endfor %}
   </ul>
 </section>
-
-<hr>
-
-<!-- ========================= -->
-<!-- MVP / PRODUCT -->
-<!-- ========================= -->
 <section class="home-section">
-  <h2 class="home-section-title">🚀 <span data-portfolio-copy-lang="en" lang="en">MVP / Product</span><span data-portfolio-copy-lang="es" lang="es">MVP / Producto</span></h2>
-
+  <h2 class="home-section-title"><span data-portfolio-copy-lang="en" lang="en">Business Intelligence & Data Quality</span><span data-portfolio-copy-lang="es" lang="es">Inteligencia de negocio y calidad de datos</span></h2>
   <ul class="posts-list list-unstyled" role="list">
-    {% for post in posts %}
-      {% if post.project_type == "mvp" %}
-        <li class="post-preview post-preview-mvp">
-          {% include home_post_card.html post=post %}
-        </li>
-      {% endif %}
-    {% endfor %}
+    {% for post in site.posts %}{% if post.project_type == "bi" %}
+      <li class="post-preview">{% include home_post_card.html post=post %}</li>
+    {% endif %}{% endfor %}
   </ul>
 </section>
-
-<hr>
-
-<!-- ========================= -->
-<!-- AUTOMATION / SCRIPTS -->
-<!-- ========================= -->
 <section class="home-section">
-  <h2 class="home-section-title">⚙️ <span data-portfolio-copy-lang="en" lang="en">Automation / Scripts</span><span data-portfolio-copy-lang="es" lang="es">Automatización / Scripts</span></h2>
-
+  <h2 class="home-section-title"><span data-portfolio-copy-lang="en" lang="en">Independent Products</span><span data-portfolio-copy-lang="es" lang="es">Productos independientes</span></h2>
   <ul class="posts-list list-unstyled" role="list">
-    {% for post in posts %}
-      {% if post.project_type == "automation" %}
-        <li class="post-preview post-preview-automation">
-          {% include home_post_card.html post=post %}
-        </li>
-      {% endif %}
-    {% endfor %}
+    {% for post in site.posts %}{% if post.project_type == "mvp" %}
+      <li class="post-preview">{% include home_post_card.html post=post %}</li>
+    {% endif %}{% endfor %}
   </ul>
 </section>
-
-<hr>
-
-<!-- ========================= -->
-<!-- BI / ANALYTICS -->
-<!-- ========================= -->
 <section class="home-section">
-  <h2 class="home-section-title">📊 <span data-portfolio-copy-lang="en" lang="en">BI / Analytics</span><span data-portfolio-copy-lang="es" lang="es">BI / Analítica</span></h2>
-
+  <h2 class="home-section-title"><span data-portfolio-copy-lang="en" lang="en">Computer Vision & Dataset Engineering</span><span data-portfolio-copy-lang="es" lang="es">Visión por computadora e ingeniería de datasets</span></h2>
   <ul class="posts-list list-unstyled" role="list">
-    {% for post in posts %}
-      {% if post.project_type == "bi" %}
-        <li class="post-preview post-preview-bi">
-          {% include home_post_card.html post=post %}
-        </li>
-      {% endif %}
-    {% endfor %}
+    {% for post in site.posts %}{% if post.project_type == "cv" %}
+      <li class="post-preview">{% include home_post_card.html post=post %}</li>
+    {% endif %}{% endfor %}
   </ul>
 </section>
-

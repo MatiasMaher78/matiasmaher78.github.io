@@ -45,9 +45,9 @@ layout: base
 
       {% if page.tags.size > 0 %}
         <div class="blog-tags">
-          <span>Tags:</span>
+          <span lang="en" data-portfolio-copy-lang="en">Tags:</span><span lang="es" data-portfolio-copy-lang="es">Etiquetas:</span>
           {% for tag in page.tags %}
-            <a href="{{ '/tags' | relative_url }}#{{- tag -}}">{{- tag -}}</a>
+            <a href="{{ '/tags.html' | relative_url }}#{{- tag -}}">{{- tag -}}</a>
           {% endfor %}
         </div>
       {% endif %}
@@ -69,14 +69,14 @@ layout: base
           <li class="page-item previous">
             <a class="page-link" href="{{ page.previous.url | relative_url }}" data-toggle="tooltip" data-placement="top" title="{{ page.previous.title | strip_html | xml_escape }}">
               <i class="fas fa-arrow-left" alt="Previous Post"></i>
-              <span class="d-none d-sm-inline-block">Previous Post</span>
+              <span class="d-none d-sm-inline-block"><span lang="en" data-portfolio-copy-lang="en">Previous project</span><span lang="es" data-portfolio-copy-lang="es">Proyecto anterior</span></span>
             </a>
           </li>
         {% endif %}
         {% if page.next.url %}
           <li class="page-item next">
             <a class="page-link" href="{{ page.next.url | relative_url }}" data-toggle="tooltip" data-placement="top" title="{{ page.next.title | strip_html | xml_escape }}">
-              <span class="d-none d-sm-inline-block">Next Post</span>
+              <span class="d-none d-sm-inline-block"><span lang="en" data-portfolio-copy-lang="en">Next project</span><span lang="es" data-portfolio-copy-lang="es">Proyecto siguiente</span></span>
               <i class="fas fa-arrow-right" alt="Next Post"></i>
             </a>
           </li>

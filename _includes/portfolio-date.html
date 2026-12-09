@@ -1,0 +1,3 @@
+{% assign months_es = "enero,febrero,marzo,abril,mayo,junio,julio,agosto,septiembre,octubre,noviembre,diciembre" | split: "," %}
+{% assign month_index = include.date | date: "%m" | plus: 0 | minus: 1 %}
+<span lang="en" data-portfolio-copy-lang="en">Published {{ include.date | date: "%B %-d, %Y" }}</span><span lang="es" data-portfolio-copy-lang="es">Publicado el {{ include.date | date: "%-d" }} de {{ months_es[month_index] }} de {{ include.date | date: "%Y" }}</span>
