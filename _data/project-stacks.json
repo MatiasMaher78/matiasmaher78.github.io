@@ -1,4 +1,35 @@
 {
+  "desguace": {
+    "title": "desguace-analytics",
+    "enterprise": false,
+    "stack": [
+      "Python",
+      "DuckDB",
+      "dbt",
+      "pytest",
+      "Airflow 3",
+      "Docker Compose",
+      "GitHub Actions"
+    ],
+    "demo": [
+      "Python",
+      "DuckDB",
+      "dbt",
+      "pytest",
+      "Airflow 3",
+      "Docker Compose",
+      "GitHub Actions"
+    ],
+    "card": [
+      "Python",
+      "DuckDB",
+      "dbt",
+      "pytest",
+      "Airflow 3",
+      "Docker Compose",
+      "GitHub Actions"
+    ]
+  },
   "pricing": {
     "title": "Automotive OEM Pricing ETL",
     "enterprise": true,
