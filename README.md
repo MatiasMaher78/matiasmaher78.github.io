@@ -2,7 +2,7 @@
 
 [English](README.md) · [Español](README.es.md) · [Portfolio](https://matiasmaher78.github.io/) · [GitHub](https://github.com/MatiasMaher78)
 
-Data Engineer | ETL, Data Integration, Data Quality & Automation | Python · SQL | Automotive domain · Computer Vision Dataset Engineering
+Data Engineer | Python · SQL · ETL/ELT · PySpark | Data Integration & Data Quality | Automotive Data & Computer Vision Datasets | Remote
 
 I design and build data pipelines and business-process automation, drawing on my automotive operations experience. I own requirements, architecture, implementation, testing and technical handovers. I am based in Argentina and seeking remote Data Engineering opportunities. [Contact me](mailto:mahermatias@gmail.com).
 
